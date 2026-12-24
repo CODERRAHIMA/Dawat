@@ -1,0 +1,33 @@
+import express, { Application } from "express";
+import {Request, Response} from "express";
+import cors from "cors";
+import routes from './routes/index.js';
+import globalErrorHandler from './middlewares/error.middleware.js';
+
+const app: Application = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// API Routes
+app.use('/api/v1', routes);
+
+app.get("/", (req:Request, res:Response) => {
+  res.status(200).json({
+    success: true,
+    message: "Express TypeScript API is running",
+  });
+});
+
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'API route not found',
+  });
+});
+
+// Global Error Handler
+app.use(globalErrorHandler);
+
+export default app;
