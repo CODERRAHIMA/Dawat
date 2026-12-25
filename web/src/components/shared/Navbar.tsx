@@ -8,8 +8,7 @@ import Image from "next/image";
 
 const navLinks = [
   { name: "Home", href: "/" },
-  { name: "Services", href: "/services" },
-  { name: "Packages", href: "/packages" },
+  { name: "Catering Services", href: "/packages" },
   { name: "About Us", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
@@ -20,10 +19,10 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-[#D9C9B5]/50 bg-[#F7F5EF]/98 shadow-[0_3px_15px_rgba(38,53,31,0.06)] backdrop-blur-xl">
 
-      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:h-24 lg:px-10">
+      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:h-22 lg:px-10">
 
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center">
           <Image 
             src="/dawat-logo.png"
             alt="Dawat Logo"
@@ -33,7 +32,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 lg:flex xl:gap-10">
+        <div className="hidden items-center gap-8 lg:flex xl:gap-7">
           {navLinks.map((link, index) => (
             <Link
               key={link.name}

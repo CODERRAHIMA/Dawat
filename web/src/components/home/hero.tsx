@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-export default function HeroSection() {
+const Hero = () => {
   return (
-    <section className="relative flex min-h-[750px] items-center overflow-hidden md:min-h-[700px]">
+    <section className="relative flex min-h-[720px] items-center overflow-hidden md:min-h-[700px]">
       {/* Background Image */}
       <Image
         src="/bannar.png"
@@ -16,10 +16,10 @@ export default function HeroSection() {
       />
 
       {/* Dark Overlay */}
-      <div className="absolute inset-0 bg-black/50" />
+      <div className="absolute inset-0 bg-black/40" />
 
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent" />
 
       {/* Content */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-20 lg:px-10 mt-12 lg:mt-22">
@@ -40,9 +40,7 @@ export default function HeroSection() {
 
           {/* Description */}
           <p className="mt-6 max-w-2xl text-[11px] leading-5 text-white/85 sm:text-lg sm:leading-8">
-            From intimate family gatherings to grand celebrations, Dawat brings
-            exceptional food and thoughtful catering services to your special
-            moments. You celebrate, we take care of the feast.
+            Discover trusted catering partners, explore diverse food packages, and find the perfect match for your special occasion. Everything you need to plan your event, all in one place.
           </p>
 
           {/* Buttons */}
@@ -52,7 +50,7 @@ export default function HeroSection() {
               href="/packages"
               className="group inline-flex items-center gap-3 rounded-full bg-[#B77945] px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#B77945]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#98663A] hover:shadow-lg"
             >
-              Explore Packages
+              Explore Catering Services
               <ArrowRight
                 size={17}
                 className="transition-transform duration-300 group-hover:translate-x-1"
@@ -64,7 +62,7 @@ export default function HeroSection() {
               href="/contact"
               className="inline-flex items-center justify-center rounded-full border border-white/70 px-7 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:text-[#26351F]"
             >
-              Plan Your Event
+              Become a Catering Partner
             </Link>
           </div>
         </div>
@@ -72,3 +70,5 @@ export default function HeroSection() {
     </section>
   );
 }
+
+export default Hero;
