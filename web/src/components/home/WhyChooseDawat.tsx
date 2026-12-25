@@ -1,12 +1,14 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import { fadeUpVariants, staggerVariants } from "../utils/animation";
 import {
   BadgeCheck,
   Utensils,
   Wallet,
   CalendarCheck,
   ShieldCheck,
-  ArrowRight,
 } from "lucide-react";
-import Link from "next/link";
 
 const features = [
   {
@@ -37,23 +39,40 @@ const features = [
 ];
 
 export default function WhyChooseDawat() {
+  const reduce = useReducedMotion();
+  const container = staggerVariants(reduce, 0.12, "show");
+  const item = fadeUpVariants(reduce, 24, 0.6, "show");
+
   return (
     <section className="bg-[#F7F5EF] px-5 py-14 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
       <div className="mx-auto max-w-7xl">
         {/* Section Heading */}
-        <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+        <motion.div
+          variants={item}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: "some" }}
+          className="mx-auto mb-10 max-w-2xl text-center sm:mb-14"
+        >
           <h2 className="font-serif text-3xl font-bold text-[#26351F] sm:text-4xl lg:text-5xl">
             Why Choose <span className="italic text-[#B77945]">Dawat?</span>
           </h2>
-        </div>
+        </motion.div>
 
         {/* Feature Cards */}
-        <div className="grid grid-cols-2 gap-y-5 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-5 lg:gap-0">
+        <motion.div
+          variants={container}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: "some" }}
+          className="grid grid-cols-2 gap-y-5 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-5 lg:gap-0"
+        >
           {features.map((feature, index) => {
             const Icon = feature.icon;
             return (
-              <div
+              <motion.div
                 key={feature.title}
+                variants={item}
                 className="group relative flex flex-col items-center justify-start rounded-xl px-4 py-2 text-center transition-all duration-300 last:sm:col-span-2 last:md:col-span-1 lg:px-3"
               >
                 {/* Icon */}
@@ -80,10 +99,10 @@ export default function WhyChooseDawat() {
                     className="absolute right-0 top-1/2 hidden h-32 w-px -translate-y-1/2 bg-[#B77945]/30 lg:block"
                   />
                 )}
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

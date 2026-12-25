@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import { fadeUpVariants, staggerVariants } from "../utils/animation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const accent = "#E8C49A";
@@ -101,6 +105,10 @@ const triggerClass =
   "h-10 rounded-full cursor-pointer px-5 text-sm text-[#24301F] hover:text-[#24301F] data-active:bg-[#B77945] data-active:text-white data-active:hover:text-white data-[state=active]:bg-[#B77945] data-[state=active]:text-white data-[state=active]:hover:text-white";
 
 export default function HowItWorks() {
+  const reduce = useReducedMotion();
+  const container = staggerVariants(reduce, 0.12, "show");
+  const item = fadeUpVariants(reduce, 24, 0.6, "show");
+
   return (
     <section
       id="how-it-works"
@@ -110,20 +118,31 @@ export default function HowItWorks() {
       <style>{css}</style>
 
       <Tabs defaultValue="customer" className="mx-auto max-w-7xl items-center gap-0 px-6">
-        <h2
-          id="how-it-works-title"
-          className="text-center font-serif text-3xl font-bold text-[#24301F] sm:text-4xl"
+        <motion.div
+          variants={container}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: "some" }}
+          className="flex flex-col items-center"
         >
-          How <em className="text-[#B57A45]">Dawat</em> works
-        </h2>
+          <motion.h2
+            variants={item}
+            id="how-it-works-title"
+            className="text-center font-serif text-3xl font-bold text-[#24301F] sm:text-4xl"
+          >
+            How <em className="text-[#B57A45]">Dawat</em> works
+          </motion.h2>
 
-        <TabsList className="mt-6 h-auto! flex-wrap rounded-3xl bg-white/70 p-1">
-          {flows.map(({ value, label }) => (
-            <TabsTrigger key={value} value={value} className={triggerClass}>
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+          <motion.div variants={item}>
+            <TabsList className="mt-6 h-auto! flex-wrap rounded-3xl bg-white/70 p-1">
+              {flows.map(({ value, label }) => (
+                <TabsTrigger key={value} value={value} className={triggerClass}>
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </motion.div>
+        </motion.div>
 
         {flows.map(({ value, steps }) => (
           <TabsContent key={value} value={value} className="relative mt-14 w-full">
@@ -143,43 +162,48 @@ export default function HowItWorks() {
               />
             </svg>
 
-            <ol className="relative grid gap-y-9 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-4">
-  {steps.map(({ title, text, art: icon }, index) => (
-    <li
-      key={title}
-      className={`step flex flex-col items-center px-3 text-center ${index % 2 ? "lg:mt-12" : ""}`}
-    >
-      <div className="plate-in" style={{ animationDelay: `${index * 120}ms` }}>
-        <div className="plate relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-lg shadow-[#24301F]/10 sm:h-40 sm:w-40">
-          <span className="absolute inset-2 rounded-full border border-[#B57A45]/40 sm:inset-3" />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 96 96"
-            className="relative h-16 w-16 sm:h-24 sm:w-24"
-            fill="none"
-            stroke="#24301F"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {art[icon]}
-          </svg>
-          <span className="absolute -top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#B57A45] font-serif text-xs font-bold text-white sm:right-3 sm:h-9 sm:w-9 sm:text-sm">
-            {index + 1}
-          </span>
-        </div>
-      </div>
+            <motion.ol
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="relative grid gap-y-9 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-4"
+            >
+              {steps.map(({ title, text, art: icon }, index) => (
+                <motion.li
+                  key={title}
+                  variants={item}
+                  className={`step flex flex-col items-center px-3 text-center ${index % 2 ? "lg:mt-12" : ""}`}
+                >
+                  <div className="plate-in" style={{ animationDelay: `${index * 120}ms` }}>
+                    <div className="plate relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-lg shadow-[#24301F]/10 sm:h-40 sm:w-40">
+                      <span className="absolute inset-2 rounded-full border border-[#B57A45]/40 sm:inset-3" />
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 96 96"
+                        className="relative h-16 w-16 sm:h-24 sm:w-24"
+                        fill="none"
+                        stroke="#24301F"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        {art[icon]}
+                      </svg>
+                      <span className="absolute -top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#B57A45] font-serif text-xs font-bold text-white sm:right-3 sm:h-9 sm:w-9 sm:text-sm">
+                        {index + 1}
+                      </span>
+                    </div>
+                  </div>
 
-      <h3 className="mt-4 font-serif text-lg font-semibold text-[#24301F] sm:mt-6">
-        {title}
-      </h3>
-      <p className="mt-1.5 max-w-56 text-sm leading-relaxed text-[#5F5B52] sm:mt-2">
-        {text}
-      </p>
-    </li>
-  ))}
-</ol>
-
+                  <h3 className="mt-4 font-serif text-lg font-bold text-[#24301F] sm:mt-6">
+                    {title}
+                  </h3>
+                  <p className="mt-1.5 max-w-56 text-sm leading-relaxed text-[#5F5B52] sm:mt-2">
+                    {text}
+                  </p>
+                </motion.li>
+              ))}
+            </motion.ol>
           </TabsContent>
         ))}
       </Tabs>
