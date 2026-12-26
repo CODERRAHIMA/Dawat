@@ -1,0 +1,153 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+
+export default function LoginPage() {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F5EF] px-4 pb-12 pt-15 sm:pt-28">
+      <div className="w-full max-w-[540px]">
+        {/* Back to Home */}
+        <Link
+          href="/"
+          className="group mb-4 inline-flex items-center gap-2 rounded-full px-2 py-1 text-sm font-medium text-[#81776D] transition-colors hover:text-[#B77945]"
+        >
+          <ArrowLeft
+            size={16}
+            className="transition-transform duration-200 group-hover:-translate-x-0.5"
+          />
+          Back to Home
+        </Link>
+
+        {/* Login Form */}
+        <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] px-6 py-8 shadow-[0_12px_45px_rgba(48,40,33,0.06)] sm:px-9 sm:py-10">
+          {/* Heading */}
+          <div className="mb-6 text-center">
+            <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
+              Welcome Back
+            </h1>
+
+            <p className="mt-1.5 text-xs sm:text-sm text-[#6F655B]">
+              Sign in to manage your bookings and catering plans.
+            </p>
+          </div>
+
+          {/* Google Sign In */}
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12 w-full cursor-pointer gap-3 rounded-xl border-[#E9DFD1] bg-white text-sm font-medium text-[#44382E] shadow-none transition-colors hover:bg-[#F7F5EF]"
+          >
+            <Image src="/google.png" alt="Google" width={19} height={19} />
+            Sign in with Google
+          </Button>
+
+          {/* Divider */}
+          <div className="my-5 flex items-center gap-4">
+            <Separator className="flex-1 bg-[#E9DFD1]" />
+            <span className="text-xs font-medium text-[#857869]">OR</span>
+            <Separator className="flex-1 bg-[#E9DFD1]" />
+          </div>
+
+          {/* Form */}
+          <form className="space-y-4">
+            {/* Email */}
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="email"
+                className="text-sm font-medium text-[#44382E]"
+              >
+                Email Address
+              </Label>
+
+              <div className="relative">
+                <Mail
+                  size={17}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857869]"
+                />
+
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  required
+                  className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 text-sm text-[#302821] placeholder:text-[#857869] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="password"
+                className="text-sm font-medium text-[#44382E]"
+              >
+                Password
+              </Label>
+
+              <div className="relative">
+                <LockKeyhole
+                  size={17}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857869]"
+                />
+
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  required
+                  className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 pr-10 text-sm text-[#302821] placeholder:text-[#857869] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20"
+                />
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 cursor-pointer rounded-lg text-[#857869] hover:bg-transparent hover:text-[#B77945]"
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </Button>
+              </div>
+            </div>
+
+            {/* Login Button */}
+            <Button
+              type="submit"
+              className="mt-2 h-12 w-full cursor-pointer rounded-xl bg-[#B77945] text-sm font-semibold text-white shadow-none transition-all duration-300 hover:bg-[#98663A]"
+            >
+              Sign In
+            </Button>
+          </form>
+
+          {/* Register Link */}
+          <p className="mt-7 text-center text-sm text-[#81776D]">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/register"
+              className="font-semibold text-[#B77945] transition-colors hover:text-[#302821]"
+            >
+              Create account
+            </Link>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
