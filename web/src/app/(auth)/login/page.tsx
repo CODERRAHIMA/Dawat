@@ -63,6 +63,26 @@ export default function LoginPage() {
     }
   };
 
+  async function handleGoogleSignIn() {
+    setPending("google");
+
+    try {
+      const { error } = await signIn.social({
+        provider: "google",
+      });
+
+      if (error) {
+        alert(error.message || "Unable to continue with Google.");
+      } else {
+        alert("Google Signin Successful.");
+      }
+    } catch {
+      alert("Unable to continue with Google right now. Please try again.");
+    } finally {
+      setPending(null);
+    }
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F5EF] px-4 pb-12 pt-15 sm:pt-28">
       <div className="w-full max-w-[540px]">
@@ -97,10 +117,12 @@ export default function LoginPage() {
               <Button
                 type="button"
                 variant="outline"
+                onClick={handleGoogleSignIn}
+                disabled={pending !== null}
                 className="h-12 w-full cursor-pointer gap-3 rounded-xl border-[#E9DFD1] bg-white text-sm font-medium text-[#44382E] shadow-none transition-colors hover:bg-[#F7F5EF]"
               >
                 <Image src="/google.png" alt="" width={19} height={19} />
-                Sign in with Google
+                {pending === "google" ? "Connecting..." : "Sign in with Google"}
               </Button>
 
               {/* Divider */}

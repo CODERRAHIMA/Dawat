@@ -12,7 +12,7 @@ const Hero = () => {
   const item = fadeUpVariants(reduce, 24, 0.6, "show");
 
   return (
-    <section className="relative flex min-h-[780px] items-center overflow-hidden md:min-h-[740px]">
+    <section className="relative flex min-h-[860px] items-center overflow-hidden md:min-h-[740px]">
       {/* Background Image */}
       <Image
         src="/bannar.png"
