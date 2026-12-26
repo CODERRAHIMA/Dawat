@@ -2,14 +2,18 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Camera,
   Check,
   Eye,
   EyeOff,
+  Loader2,
   LockKeyhole,
   Mail,
+  Minus,
   UserRound,
   X,
 } from "lucide-react";
@@ -18,13 +22,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import Image from "next/image";
+import { signUp } from "@/lib/auth-client";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [pending, setPending] = useState<"email" | "google" | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -50,6 +57,50 @@ export default function RegisterPage() {
     { label: "Lowercase", valid: /[a-z]/.test(password) },
     { label: "Number", valid: /\d/.test(password) },
   ];
+
+  const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (pending) return;
+
+    const formData = new FormData(e.currentTarget);
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "")
+      .trim()
+      .toLowerCase();
+    const pwd = String(formData.get("password") ?? "");
+    const confirmPwd = String(formData.get("confirmPassword") ?? "");
+
+    if (pwd !== confirmPwd) {
+      alert("Password and confirm password do not match.");
+      return;
+    }
+
+    if (!passwordRules.every((rule) => rule.valid)) {
+      alert(
+        "Password must have at least 8 characters, one uppercase letter, one lowercase letter and one number."
+      );
+      return;
+    }
+
+    setPending("email");
+
+    try {
+      const { error } = await signUp.email({ name, email, password: pwd });
+
+      if (error) {
+        alert(error.message || "Unable to create your account.");
+        setPending(null);
+        return;
+      }
+
+      alert("Your account has been created successfully.");
+      router.push("/");
+      router.refresh();
+    } catch {
+      alert("Unable to create your account right now. Please try again later.");
+      setPending(null);
+    }
+  };
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F5EF] px-4 pb-12 pt-28">
@@ -79,281 +130,308 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* Google Sign Up */}
-          <Button
-            type="button"
-            variant="outline"
-            className="h-12 w-full gap-3 cursor-pointer rounded-xl border-[#E9DFD1] bg-white text-sm font-medium text-[#44382E] shadow-none transition-colors hover:bg-[#F7F5EF]"
-          >
-            <Image src="/google.png" alt="Google" width={19} height={19} />
-            Sign up with Google
-          </Button>
-
-          {/* Divider */}
-          <div className="my-5 flex items-center gap-4">
-            <Separator className="flex-1 bg-[#E9DFD1]" />
-            <span className="text-xs font-medium text-[#857869]">OR</span>
-            <Separator className="flex-1 bg-[#E9DFD1]" />
-          </div>
-
-          {/* Optional Profile Image with Live Preview */}
-          <div className="mb-7 flex flex-col items-center">
-            <div className="relative">
-              <label
-                htmlFor="profileImage"
-                className="group relative flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[#D5A66F] bg-[#F5EBDD] text-[#B77945] transition-all duration-300 hover:border-[#B77945] hover:bg-[#EFE2D0]"
+          <form onSubmit={handleSignUp}>
+            <fieldset disabled={pending !== null} className="min-w-0">
+              {/* Google Sign Up */}
+              <Button
+                type="button"
+                variant="outline"
+                className="h-12 w-full cursor-pointer gap-3 rounded-xl border-[#E9DFD1] bg-white text-sm font-medium text-[#44382E] shadow-none transition-colors hover:bg-[#F7F5EF]"
               >
-                {previewUrl ? (
-                  <Image
-                    src={previewUrl}
-                    alt="Profile preview"
-                    width={10}
-                    height={10}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <Camera
-                    size={27}
-                    strokeWidth={1.5}
-                    className="transition-transform duration-300 group-hover:scale-110"
-                  />
-                )}
-              </label>
+                <Image src="/google.png" alt="" width={19} height={19} />
+                Sign up with Google
+              </Button>
 
-              {previewUrl ? (
-                <Button
-                  type="button"
-                  size="icon"
-                  onClick={handleRemoveImage}
-                  aria-label="Remove profile photo"
-                  className="absolute bottom-0 right-0 h-7 w-7 cursor-pointer rounded-full border-2 border-[#FFFCF7] bg-[#302821] text-white hover:bg-[#B77945]"
-                >
-                  <X size={13} />
-                </Button>
-              ) : (
+              {/* Divider */}
+              <div className="my-5 flex items-center gap-4">
+                <Separator className="flex-1 bg-[#E9DFD1]" />
+                <span className="text-xs font-medium text-[#857869]">OR</span>
+                <Separator className="flex-1 bg-[#E9DFD1]" />
+              </div>
+
+              {/* Optional Profile Image with Live Preview */}
+              <div className="mb-7 flex flex-col items-center">
+                <div className="relative">
+                  <label
+                    htmlFor="profileImage"
+                    className="group relative flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[#D5A66F] bg-[#F5EBDD] text-[#B77945] transition-all duration-300 hover:border-[#B77945] hover:bg-[#EFE2D0]"
+                  >
+                    {previewUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={previewUrl}
+                        alt="Profile preview"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <Camera
+                        size={27}
+                        strokeWidth={1.5}
+                        className="transition-transform duration-300 group-hover:scale-110"
+                      />
+                    )}
+                  </label>
+
+                  {previewUrl ? (
+                    <Button
+                      type="button"
+                      size="icon"
+                      onClick={handleRemoveImage}
+                      aria-label="Remove profile photo"
+                      className="absolute bottom-0 right-0 h-7 w-7 cursor-pointer rounded-full border-2 border-[#FFFCF7] bg-[#302821] text-white hover:bg-[#B77945]"
+                    >
+                      <X size={13} />
+                    </Button>
+                  ) : (
+                    <label
+                      htmlFor="profileImage"
+                      aria-hidden="true"
+                      className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#FFFCF7] bg-[#B77945] text-white"
+                    >
+                      <span className="text-lg leading-none">+</span>
+                    </label>
+                  )}
+                </div>
+
                 <label
                   htmlFor="profileImage"
-                  aria-hidden="true"
-                  className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#FFFCF7] bg-[#B77945] text-white"
+                  className="mt-3 cursor-pointer text-xs font-medium text-[#B77945] transition-colors hover:text-[#302821]"
                 >
-                  <span className="text-lg leading-none">+</span>
+                  {previewUrl ? "Change Profile Photo" : "Upload Profile Photo"}
+                  <span className="ml-1 text-[#A99B8A]">(Optional)</span>
                 </label>
-              )}
-            </div>
 
-            <label
-              htmlFor="profileImage"
-              className="mt-3 cursor-pointer text-xs font-medium text-[#B77945] transition-colors hover:text-[#302821]"
-            >
-              {previewUrl ? "Change Profile Photo" : "Upload Profile Photo"}
-              <span className="ml-1 text-[#A99B8A]">(Optional)</span>
-            </label>
-
-            <input
-              ref={fileInputRef}
-              id="profileImage"
-              name="profileImage"
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="sr-only"
-            />
-          </div>
-
-          {/* Form */}
-          <form className="space-y-4">
-            {/* Full Name */}
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="name"
-                className="text-sm font-medium text-[#44382E]"
-              >
-                Full Name
-              </Label>
-
-              <div className="relative">
-                <UserRound
-                  size={17}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A99B8A]"
-                />
-
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Enter your full name"
-                  required
-                  className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 text-sm text-[#302821] placeholder:text-[#A99B8A] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20"
+                <input
+                  ref={fileInputRef}
+                  id="profileImage"
+                  name="profileImage"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="sr-only"
                 />
               </div>
-            </div>
 
-            {/* Email */}
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="email"
-                className="text-sm font-medium text-[#44382E]"
-              >
-                Email Address
-              </Label>
-
-              <div className="relative">
-                <Mail
-                  size={17}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A99B8A]"
-                />
-
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  required
-                  className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 text-sm text-[#302821] placeholder:text-[#A99B8A] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20"
-                />
-              </div>
-            </div>
-
-            {/* Password & Confirm Password */}
-            <div className="space-y-2">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {/* Password */}
+              {/* Fields */}
+              <div className="space-y-4">
+                {/* Full Name */}
                 <div className="space-y-1.5">
                   <Label
-                    htmlFor="password"
+                    htmlFor="name"
                     className="text-sm font-medium text-[#44382E]"
                   >
-                    Password
+                    Full Name
                   </Label>
 
                   <div className="relative">
-                    <LockKeyhole
+                    <UserRound
                       size={17}
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857869]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A99B8A]"
                     />
 
                     <Input
-                      id="password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete="new-password"
-                      aria-describedby="password-rules"
-                      placeholder="Create password"
+                      id="name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Enter your full name"
                       required
-                      className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 pr-10 text-sm text-[#302821] placeholder:text-[#857869] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20"
+                      className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 text-base text-[#302821] placeholder:text-[#A99B8A] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20 sm:text-sm"
                     />
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
-                      className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 cursor-pointer rounded-lg text-[#857869] hover:bg-transparent hover:text-[#B77945]"
-                    >
-                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </Button>
                   </div>
                 </div>
 
-                {/* Confirm Password */}
+                {/* Email */}
                 <div className="space-y-1.5">
                   <Label
-                    htmlFor="confirmPassword"
+                    htmlFor="email"
                     className="text-sm font-medium text-[#44382E]"
                   >
-                    Confirm Password
+                    Email Address
                   </Label>
 
                   <div className="relative">
-                    <LockKeyhole
+                    <Mail
                       size={17}
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857869]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A99B8A]"
                     />
 
                     <Input
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      autoComplete="new-password"
-                      placeholder="Re-enter password"
+                      id="email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
                       required
-                      className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 pr-10 text-sm text-[#302821] placeholder:text-[#857869] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20"
+                      className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 text-base text-[#302821] placeholder:text-[#A99B8A] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20 sm:text-sm"
                     />
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      aria-label={
-                        showConfirmPassword
-                          ? "Hide confirm password"
-                          : "Show confirm password"
-                      }
-                      className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 cursor-pointer rounded-lg text-[#857869] hover:bg-transparent hover:text-[#B77945]"
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff size={17} />
-                      ) : (
-                        <Eye size={17} />
-                      )}
-                    </Button>
                   </div>
                 </div>
-              </div>
 
-              {/* Live Password Rules */}
-              <ul
-                id="password-rules"
-                className="flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1.5 pt-1 text-[11px] sm:text-xs"
-              >
-                {passwordRules.map((rule) => (
-                  <li
-                    key={rule.label}
-                    className={`inline-flex items-center gap-1 transition-colors ${
-                      rule.valid
-                        ? "font-medium text-[#1f4d3a]"
-                        : "text-[#8b8073]"
-                    }`}
+                {/* Password & Confirm Password */}
+                <div className="space-y-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {/* Password */}
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="password"
+                        className="text-sm font-medium text-[#44382E]"
+                      >
+                        Password
+                      </Label>
+
+                      <div className="relative">
+                        <LockKeyhole
+                          size={17}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857869]"
+                        />
+
+                        <Input
+                          id="password"
+                          name="password"
+                          type={showPassword ? "text" : "password"}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          autoComplete="new-password"
+                          aria-describedby="password-rules"
+                          placeholder="Create password"
+                          required
+                          className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 pr-10 text-base text-[#302821] placeholder:text-[#857869] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20 sm:text-sm"
+                        />
+
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-pressed={showPassword}
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                          className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 cursor-pointer rounded-lg text-[#857869] hover:bg-transparent hover:text-[#B77945]"
+                        >
+                          {showPassword ? (
+                            <EyeOff size={17} />
+                          ) : (
+                            <Eye size={17} />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Confirm Password */}
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="confirmPassword"
+                        className="text-sm font-medium text-[#44382E]"
+                      >
+                        Confirm Password
+                      </Label>
+
+                      <div className="relative">
+                        <LockKeyhole
+                          size={17}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#857869]"
+                        />
+
+                        <Input
+                          id="confirmPassword"
+                          name="confirmPassword"
+                          type={showConfirmPassword ? "text" : "password"}
+                          autoComplete="new-password"
+                          placeholder="Re-enter password"
+                          required
+                          className="h-11 rounded-xl border-[#E9DFD1] bg-white pl-10 pr-10 text-base text-[#302821] placeholder:text-[#857869] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20 sm:text-sm"
+                        />
+
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() =>
+                            setShowConfirmPassword((prev) => !prev)
+                          }
+                          aria-pressed={showConfirmPassword}
+                          aria-label={
+                            showConfirmPassword
+                              ? "Hide confirm password"
+                              : "Show confirm password"
+                          }
+                          className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 cursor-pointer rounded-lg text-[#857869] hover:bg-transparent hover:text-[#B77945]"
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOff size={17} />
+                          ) : (
+                            <Eye size={17} />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live Password Rules */}
+                  <ul
+                    id="password-rules"
+                    className="flex flex-wrap gap-x-3 gap-y-1.5 pt-1 text-[11px] sm:gap-x-4 sm:text-xs"
                   >
-                    <Check
-                      size={13}
-                      aria-hidden="true"
-                      className={rule.valid ? "opacity-100" : "opacity-40"}
-                    />
-                    {rule.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
+                    {passwordRules.map((rule) => (
+                      <li
+                        key={rule.label}
+                        className={`inline-flex items-center gap-1 transition-colors ${
+                          rule.valid
+                            ? "font-medium text-[#1f4d3a]"
+                            : "text-[#8b8073]"
+                        }`}
+                      >
+                        {rule.valid ? (
+                          <Check size={13} aria-hidden="true" />
+                        ) : (
+                          <Minus size={13} aria-hidden="true" />
+                        )}
+                        {rule.label}
+                        <span className="sr-only">
+                          {rule.valid ? " met" : " not met"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-            {/* Default Role Notice */}
-            <div className="rounded-xl border border-[#E9DFD1] bg-[#F7F5EF] px-4 py-3">
-              <p className="text-[11px] sm:text-xs leading-5 text-[#81776D]">
-                Your account will be registered as a{" "}
-                <span className="font-semibold text-[#B77945]">Customer</span>.
-                Catering Manager access requires Admin approval.
-              </p>
-            </div>
+                {/* Default Role Notice */}
+                <div className="rounded-xl border border-[#E9DFD1] bg-[#F7F5EF] px-4 py-3">
+                  <p className="text-[11px] leading-5 text-[#81776D] sm:text-xs">
+                    Your account will be registered as a{" "}
+                    <span className="font-semibold text-[#B77945]">
+                      Customer
+                    </span>
+                    . Catering Manager access requires Admin approval.
+                  </p>
+                </div>
 
-            {/* Register Button */}
-            <Button
-              type="submit"
-              className="h-12 w-full cursor-pointer rounded-xl bg-[#B77945] text-sm font-semibold text-white shadow-none transition-all duration-300 hover:bg-[#98663A]"
-            >
-              Create Account
-            </Button>
+                {/* Register Button */}
+                <Button
+                  type="submit"
+                  aria-busy={pending === "email"}
+                  className="h-12 w-full cursor-pointer rounded-xl bg-[#B77945] text-base font-semibold text-white shadow-none transition-all duration-300 hover:bg-[#98663A] disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {pending === "email" ? (
+                    <>
+                      <Loader2
+                        className="size-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Creating account...
+                    </>
+                  ) : (
+                    "Create Account"
+                  )}
+                </Button>
+              </div>
+            </fieldset>
           </form>
 
           {/* Login Link */}
