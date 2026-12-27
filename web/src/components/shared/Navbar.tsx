@@ -51,6 +51,7 @@ type NavUser = {
   name: string;
   email: string;
   image?: string | null;
+  role?: "CUSTOMER" | "MANAGER" | "ADMIN" | null;
 };
 
 const isActiveLink = (pathname: string, href: string) =>
@@ -140,14 +141,21 @@ function UserPopover({ user }: { user: NavUser }) {
       <PopoverContent
         align="end"
         sideOffset={12}
-        className="w-64 overflow-hidden rounded-2xl border-[#E6DDD0] bg-[#FAF6F0] p-0 text-[#2B241E] shadow-[0_16px_48px_rgba(43,36,30,0.16)]"
+        className="w-75 overflow-hidden rounded-2xl border-[#E6DDD0] bg-[#FAF6F0] p-0 text-[#2B241E] shadow-[0_16px_48px_rgba(43,36,30,0.16)]"
       >
-        <PopoverHeader className="flex-row items-center gap-3.5 border-b border-[#E6DDD0] bg-[#F3ECE0]/60 px-7 py-3.5 text-left">
-          <div className="min-w-0">
-            <PopoverTitle className="truncate font-serif text-base font-bold text-[#2B241E]">
-              {user.name}
-            </PopoverTitle>
-            <PopoverDescription className="truncate text-xs text-[#6F655C]">
+        <PopoverHeader className="flex-row items-center gap-3 border-b border-[#E6DDD0] bg-[#F3ECE0]/60 px-4 py-3 text-left">
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <PopoverTitle className="truncate font-serif text-[17px] font-bold leading-snug text-[#2B241E]">
+                {user.name}
+              </PopoverTitle>
+              {user.role && (
+                <span className="shrink-0 rounded-full border border-[#B08D57]/35 bg-[#B08D57]/12 px-2.5 py-1 text-[10px] font-semibold uppercase leading-none tracking-[0.14em] text-[#7D5E2E]">
+                  {user.role.replaceAll("_", " ")}
+                </span>
+              )}
+            </div>
+            <PopoverDescription className="truncate text-sm text-[#6F655C]">
               {user.email}
             </PopoverDescription>
           </div>
@@ -353,6 +361,7 @@ export default function Navbar() {
         name: session.user.name,
         email: session.user.email,
         image: session.user.image,
+        role: session.user.role,
       }
     : null;
 
