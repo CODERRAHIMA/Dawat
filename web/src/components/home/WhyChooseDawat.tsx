@@ -89,7 +89,7 @@ export default function WhyChooseDawat() {
                   {feature.title}
                 </h3>
 
-                <p className="max-w-xs text-xs leading-5 sm:leading-6 text-[#77736B]">
+                <p className="max-w-xs text-xs sm:text-sm leading-5 sm:leading-6 text-[#77736B]">
                   {feature.description}
                 </p>
 

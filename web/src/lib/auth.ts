@@ -15,6 +15,19 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
+
+  // Default user role
+  user: {
+    additionalFields: {
+      role: {
+        type: ["CUSTOMER", "CATERING_MANAGER", "ADMIN"],
+        required: false,
+        defaultValue: "CUSTOMER",
+        input: false,
+      },
+    },
+  },
+  
   database: mongodbAdapter(db, {
     client,
   }),

@@ -133,7 +133,7 @@ function UserPopover({ user }: { user: NavUser }) {
         />
         <ChevronDown
           aria-hidden="true"
-          className="size-4 text-black transition-transform duration-200 group-aria-expanded:rotate-180"
+          className="size-6 text-[#2B241E] transition-transform duration-200 group-aria-expanded:rotate-180"
         />
       </PopoverTrigger>
 
@@ -377,7 +377,6 @@ export default function Navbar() {
         <div className="hidden items-center gap-8 lg:flex xl:gap-7">
           {NAV_LINKS.map((link) => {
             const isActive = isActiveLink(pathname, link.href);
-            const Icon = NAV_ICONS[link.href] ?? Home;
 
             return (
               <Link
@@ -390,12 +389,6 @@ export default function Navbar() {
                     : "text-[#39352F] after:w-0 hover:after:w-full"
                 }`}
               >
-                <Icon
-                  aria-hidden="true"
-                  className={`size-4 transition-colors ${
-                    isActive ? "text-[#9B7041]" : "text-[#B67E3D]"
-                  }`}
-                />
                 {link.label}
               </Link>
             );
