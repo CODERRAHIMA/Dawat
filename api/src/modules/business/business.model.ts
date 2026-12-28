@@ -1,4 +1,4 @@
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const businessSchema = new Schema(
   {
@@ -58,6 +58,7 @@ const businessSchema = new Schema(
 );
 
 const Business =
-  models.Business || model("Business", businessSchema);
+  mongoose.models.Business ||
+  mongoose.model("Business", businessSchema);
 
 export default Business;

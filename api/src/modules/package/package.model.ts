@@ -1,4 +1,5 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
+import "./../business/business.model.js";
 
 // Menu Item Schema
 const menuItemSchema = new Schema(
@@ -26,7 +27,7 @@ const menuItemSchema = new Schema(
       default: null,
     },
   },
-  { _id: true }
+  { _id: true },
 );
 
 // Package Schema
@@ -61,11 +62,10 @@ const packageSchema = new Schema(
       required: true,
       enum: [
         "Wedding",
-        "Corporate",
-        "Birthday",
-        "BBQ",
-        "Traditional",
-        "Premium",
+        "Corporate Event",
+        "Birthday Party",
+        "Outdoor Event",
+        "Family Gathering",
       ],
     },
 
@@ -119,11 +119,10 @@ const packageSchema = new Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Prevent model recompilation during development
-const Package =
-  models.Package || model("Package", packageSchema);
+const Package = mongoose.models.Package || mongoose.model("Package", packageSchema);
 
 export default Package;
