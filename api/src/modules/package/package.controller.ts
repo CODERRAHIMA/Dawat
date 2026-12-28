@@ -1,5 +1,42 @@
 import type { Request, Response, NextFunction } from "express";
-import { packageService } from "./package.service.js";
+import { packageService, type PackageQuery } from "./package.service.js";
+
+const PACKAGE_CATEGORIES = [
+  "Wedding",
+  "Corporate Event",
+  "Birthday Party",
+  "Outdoor Event",
+  "Family Gathering",
+] as const;
+
+const SORTS = ["default", "price-asc", "price-desc"] as const;
+
+const asString = (value: unknown) =>
+  typeof value === "string" ? value.trim() : undefined;
+
+const pickFrom = <T extends readonly string[]>(
+  allowed: T,
+  value: unknown,
+): T[number] | undefined => {
+  const raw = asString(value);
+  return raw && (allowed as readonly string[]).includes(raw)
+    ? (raw as T[number])
+    : undefined;
+};
+
+const asInt = (value: unknown, fallback: number) => {
+  const raw = asString(value);
+  if (!raw) return fallback;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const asPrice = (value: unknown) => {
+  const raw = asString(value);
+  if (!raw) return undefined;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+};
 
 const getAllPackages = async (
   req: Request,
@@ -7,12 +44,30 @@ const getAllPackages = async (
   next: NextFunction
 ) => {
   try {
-    const packages = await packageService.getAllPackages();
+    const rawMin = asPrice(req.query.minPrice);
+    const rawMax = asPrice(req.query.maxPrice);
+    const [minPrice, maxPrice] =
+      rawMin !== undefined && rawMax !== undefined && rawMin > rawMax
+        ? [rawMax, rawMin]
+        : [rawMin, rawMax];
+
+    const query: PackageQuery = {
+      q: asString(req.query.q)?.slice(0, 80) || undefined,
+      category: pickFrom(PACKAGE_CATEGORIES, req.query.category),
+      minPrice,
+      maxPrice,
+      sort: pickFrom(SORTS, req.query.sort) ?? "default",
+      page: Math.max(1, asInt(req.query.page, 1)),
+      limit: Math.min(24, Math.max(1, asInt(req.query.limit, 9))),
+    };
+
+    const { data, meta } = await packageService.getAllPackages(query);
 
     res.status(200).json({
       success: true,
       message: "Packages fetched successfully",
-      data: packages,
+      data,
+      meta,
     });
   } catch (error) {
     next(error);

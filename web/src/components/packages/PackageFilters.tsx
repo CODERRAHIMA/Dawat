@@ -82,26 +82,20 @@ function FilterSelect({
   );
 }
 
-export default function PackageFilters({
-  total,
-}: {
-  total: number | null;
-}) {
+export default function PackageFilters({ total }: { total: number | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [isPending, startTransition] = useTransition();
 
-  const [search, setSearch] = useState(
-    searchParams.get("q") ?? ""
-  );
+  const [search, setSearch] = useState(searchParams.get("q") ?? "");
 
   // Get current filter value from URL
   const pick = (
     key: FilterKey,
     options: readonly Option[],
-    fallback: string
+    fallback: string,
   ) => {
     const value = searchParams.get(key);
 
@@ -139,10 +133,9 @@ export default function PackageFilters({
     const query = next.toString();
 
     startTransition(() => {
-      router.replace(
-        query ? `${pathname}?${query}` : pathname,
-        { scroll: false }
-      );
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
     });
   };
 
@@ -176,7 +169,6 @@ export default function PackageFilters({
       className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-4 shadow-[0_8px_30px_rgba(48,40,33,0.04)] sm:p-5"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-center">
-
         {/* Search */}
         <div className="relative sm:col-span-2 lg:flex-1">
           <Search
@@ -201,9 +193,7 @@ export default function PackageFilters({
           label="Category"
           value={category}
           options={categoryOptions}
-          onChange={(value) =>
-            updateParams({ category: value })
-          }
+          onChange={(value) => updateParams({ category: value })}
         />
 
         {/* Price Filter */}
@@ -211,9 +201,7 @@ export default function PackageFilters({
           label="Price"
           value={price}
           options={priceRangeOptions}
-          onChange={(value) =>
-            updateParams({ price: value })
-          }
+          onChange={(value) => updateParams({ price: value })}
         />
 
         {/* Sort Filter */}
@@ -221,15 +209,12 @@ export default function PackageFilters({
           label="Sort"
           value={sort}
           options={sortOptions}
-          onChange={(value) =>
-            updateParams({ sort: value })
-          }
+          onChange={(value) => updateParams({ sort: value })}
         />
       </div>
 
       {/* Results and Clear Filters */}
       <div className="mt-4 flex min-h-9 items-center justify-between gap-3 border-t border-[#E9DFD1]/80 pt-3">
-
         <p
           role="status"
           aria-live="polite"
@@ -237,11 +222,12 @@ export default function PackageFilters({
         >
           {total !== null && (
             <>
-              <span className="font-semibold text-[#302821]">
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#8F5A2C] px-2 text-xs font-bold tabular-nums text-[#FFFCF7]">
                 {total}
               </span>
-
-              {total === 1 ? "package" : "packages"} found
+              <span>
+                {total === 1 ? "package" : "packages"} found
+              </span>
             </>
           )}
 

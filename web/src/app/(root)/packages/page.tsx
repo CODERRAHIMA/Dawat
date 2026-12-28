@@ -199,16 +199,7 @@ export default async function PackagesPage({
               and family celebrations with transparent per-person pricing.
             </p>
           </div>
-
-          {meta && (
-            <p className="shrink-0 text-sm text-[#6F655B]">
-              Showing{" "}
-              <span className="font-semibold text-[#302821]">{meta.total}</span>{" "}
-              {meta.total === 1 ? "package" : "packages"} available
-            </p>
-          )}
         </header>
-
 
 
         {/* Filters */}

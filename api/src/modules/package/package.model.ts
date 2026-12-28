@@ -122,6 +122,8 @@ const packageSchema = new Schema(
   },
 );
 
+packageSchema.index({ status: 1, isActive: 1, category: 1, pricePerPerson: 1 });
+
 // Prevent model recompilation during development
 const Package = mongoose.models.Package || mongoose.model("Package", packageSchema);
 
