@@ -62,7 +62,7 @@ export default function PackageCard({ pkg, priority = false }: PackageCardProps)
           {pkg.shortDescription}
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="text-xl font-bold text-[#8F5A2C]">
             ৳{pkg.pricePerPerson.toLocaleString("en-US")}
             <span className="ml-1 text-sm font-medium text-[#81776D]">
