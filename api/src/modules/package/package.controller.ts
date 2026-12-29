@@ -19,6 +19,7 @@ const pickFrom = <T extends readonly string[]>(
   value: unknown,
 ): T[number] | undefined => {
   const raw = asString(value);
+
   return raw && (allowed as readonly string[]).includes(raw)
     ? (raw as T[number])
     : undefined;
@@ -26,28 +27,38 @@ const pickFrom = <T extends readonly string[]>(
 
 const asInt = (value: unknown, fallback: number) => {
   const raw = asString(value);
+
   if (!raw) return fallback;
+
   const parsed = Number.parseInt(raw, 10);
+
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
 const asPrice = (value: unknown) => {
   const raw = asString(value);
+
   if (!raw) return undefined;
+
   const parsed = Number(raw);
+
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
 };
 
+// Get all public packages
 const getAllPackages = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const rawMin = asPrice(req.query.minPrice);
     const rawMax = asPrice(req.query.maxPrice);
+
     const [minPrice, maxPrice] =
-      rawMin !== undefined && rawMax !== undefined && rawMin > rawMax
+      rawMin !== undefined &&
+      rawMax !== undefined &&
+      rawMin > rawMax
         ? [rawMax, rawMin]
         : [rawMin, rawMax];
 
@@ -74,13 +85,44 @@ const getAllPackages = async (
   }
 };
 
+// Get manager's packages
+const getMyPackages = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const email = asString(req.query.email);
+
+    if (!email) {
+      res.status(400).json({
+        success: false,
+        message: "Manager email is required",
+      });
+      return;
+    }
+
+    const data = await packageService.getMyPackages(email);
+
+    res.status(200).json({
+      success: true,
+      message: "Manager packages fetched successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Get single package by ID
 const getPackageById = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { id } = req.params;
+
     const packageData = await packageService.getPackageById(id as string);
 
     if (!packageData) {
@@ -103,5 +145,6 @@ const getPackageById = async (
 
 export const packageController = {
   getAllPackages,
+  getMyPackages,
   getPackageById,
 };

@@ -4,6 +4,7 @@ import { packageController } from "./package.controller.js";
 const router = Router();
 
 router.get("/", packageController.getAllPackages);
+router.get("/my-packages", packageController.getMyPackages);
 router.get("/:id", packageController.getPackageById);
 
 export default router;

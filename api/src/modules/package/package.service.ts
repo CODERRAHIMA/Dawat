@@ -1,5 +1,6 @@
 import { SortOrder } from "mongoose";
 import Package from "./package.model.js";
+import Business from "../business/business.model.js";
 
 export type PackageQuery = {
   q?: string;
@@ -14,6 +15,7 @@ export type PackageQuery = {
 const escapeRegex = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// Get all published packages for public view
 const getAllPackages = async (query: PackageQuery = {}) => {
   const page = Math.max(1, Number(query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(query.limit) || 9));
@@ -25,7 +27,10 @@ const getAllPackages = async (query: PackageQuery = {}) => {
   };
 
   if (query.q?.trim()) {
-    filter.name = { $regex: escapeRegex(query.q.trim()), $options: "i" };
+    filter.name = {
+      $regex: escapeRegex(query.q.trim()),
+      $options: "i",
+    };
   }
 
   if (query.category && query.category !== "all") {
@@ -54,6 +59,7 @@ const getAllPackages = async (query: PackageQuery = {}) => {
       .skip(skip)
       .limit(limit)
       .lean(),
+
     Package.countDocuments(filter),
   ]);
 
@@ -68,6 +74,27 @@ const getAllPackages = async (query: PackageQuery = {}) => {
   };
 };
 
+// Get packages for a business manager
+const getMyPackages = async (email: string) => {
+  const business = await Business.findOne({
+    email: email.toLowerCase().trim(),
+  })
+    .select("_id")
+    .lean();
+
+  if (!business) {
+    return [];
+  }
+
+  return await Package.find({
+    businessId: business._id,
+  })
+    .populate("businessId", "businessName logo address")
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
+// Get single package by ID
 const getPackageById = async (id: string) => {
   return await Package.findById(id)
     .populate("businessId", "businessName logo address")
@@ -77,4 +104,5 @@ const getPackageById = async (id: string) => {
 export const packageService = {
   getAllPackages,
   getPackageById,
+  getMyPackages,
 };

@@ -5,7 +5,12 @@ import routes from './routes/index.js';
 import globalErrorHandler from './middlewares/error.middleware.js';
 
 const app: Application = express();
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
