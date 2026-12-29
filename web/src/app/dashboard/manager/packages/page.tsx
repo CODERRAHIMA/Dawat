@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 
 import PackageStats from "@/components/dashboard/PackageStats";
+import AddPackageDialog from "@/components/dashboard/manager/AddPackageDialog";
 import ManagerPackageCard from "@/components/dashboard/manager/ManagerPackageCard";
 
 type TabType = "all" | "published" | "draft" | "unavailable";
@@ -54,6 +55,7 @@ export default function ManagerPackages() {
   const [packages, setPackages] = useState<ManagerPackage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("all");
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const { data: session, isPending } = useSession();
   const email = session?.user.email;
   const missingEmailError =
@@ -136,13 +138,13 @@ export default function ManagerPackages() {
 
         <Button
           type="button"
+          onClick={() => setIsAddOpen(true)}
           className="h-11 cursor-pointer gap-2 rounded-xl bg-[#B77945] px-5 font-semibold text-white shadow-none hover:bg-[#98663A]"
         >
           <Plus size={17} />
           Add Package
         </Button>
       </div>
-      
 
       {/* Statistics */}
       <PackageStats packages={packages ?? []} />
@@ -243,6 +245,13 @@ export default function ManagerPackages() {
           </div>
         )}
       </div>
+
+      <AddPackageDialog
+        open={isAddOpen}
+        onOpenChange={setIsAddOpen}
+        email={email}
+        onSuccess={loadPackages}
+      />
     </div>
   );
 }
