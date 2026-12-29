@@ -233,9 +233,17 @@ export default function DashboardSidebar({
                         onClick={() => setOpenMobile(false)}
                       />
                     }
-                    className="relative h-10.5 gap-3 rounded-lg px-3 text-[14.5px] font-medium text-[#4A4037] transition-all hover:bg-[#B08D57]/10 hover:text-[#2B241E] group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! data-[active=true]:bg-[#B08D57]/15 data-[active=true]:font-semibold data-[active=true]:text-[#2B241E] data-[active=true]:before:absolute data-[active=true]:before:inset-y-2 data-[active=true]:before:left-0 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-r-full data-[active=true]:before:bg-[#B08D57]"
+                    className={`relative h-10.5 gap-3 rounded-lg px-3 text-[14.5px] transition-all group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! ${
+                      active
+                        ? "bg-[#B77945]/18 font-semibold text-[#2B241E] shadow-[inset_0_0_0_1px_rgba(183,121,69,0.28)] hover:bg-[#B77945]/22 hover:text-[#2B241E] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-[#B77945]"
+                        : "font-medium text-[#4A4037] hover:bg-[#B08D57]/10 hover:text-[#2B241E]"
+                    }`}
                   >
-                    <item.icon className="size-[18px] shrink-0 text-[#7D5E2E]" />
+                    <item.icon
+                      className={`size-[18px] shrink-0 ${
+                        active ? "text-[#98663A]" : "text-[#7D5E2E]"
+                      }`}
+                    />
                     <span className="truncate group-data-[collapsible=icon]:hidden">
                       {item.label}
                     </span>
