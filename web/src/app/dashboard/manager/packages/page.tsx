@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { PackageOpen, Plus, TriangleAlert } from "lucide-react";
 
 import type { ManagerPackage } from "@/lib/package-options";
+import { useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -28,10 +29,13 @@ const tabs: { label: string; value: TabType }[] = [
   { label: "Unavailable", value: "unavailable" },
 ];
 
-async function fetchPackages() {
-  const response = await fetch(`${API_URL}/packages`, {
-    cache: "no-store",
-  });
+async function fetchPackages(email: string) {
+  const response = await fetch(
+    `${API_URL}/packages/my-packages?email=${encodeURIComponent(email)}`,
+    {
+      cache: "no-store",
+    },
+  );
 
   if (!response.ok) {
     throw new Error("Failed to load packages.");
@@ -50,22 +54,33 @@ export default function ManagerPackages() {
   const [packages, setPackages] = useState<ManagerPackage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("all");
+  const { data: session, isPending } = useSession();
+  const email = session?.user.email;
+  const missingEmailError =
+    !isPending && !email ? "Manager email is required." : null;
+  const displayError = error ?? missingEmailError;
 
   const loadPackages = useCallback(async () => {
+    if (!email) return;
+
     try {
       setError(null);
-      setPackages(await fetchPackages());
+      setPackages(await fetchPackages(email));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
       );
     }
-  }, []);
+  }, [email]);
 
   useEffect(() => {
     let cancelled = false;
 
-    fetchPackages()
+    if (isPending) return;
+
+    if (!email) return;
+
+    fetchPackages(email)
       .then((data) => {
         if (!cancelled) setPackages(data);
       })
@@ -80,7 +95,7 @@ export default function ManagerPackages() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [email, isPending]);
 
   const filteredPackages = useMemo(() => {
     if (!packages) return [];
@@ -153,13 +168,13 @@ export default function ManagerPackages() {
         </div>
 
         {/* Error */}
-        {error && (
+        {displayError && (
           <div className="flex flex-col items-center px-6 py-16 text-center">
             <TriangleAlert size={34} className="text-[#B5472E]" />
             <h3 className="mt-3 font-serif text-lg font-bold text-[#302821]">
               Unable to load packages
             </h3>
-            <p className="mt-1 text-sm text-[#6F655B]">{error}</p>
+            <p className="mt-1 text-sm text-[#6F655B]">{displayError}</p>
             <Button
               onClick={loadPackages}
               variant="outline"
@@ -171,7 +186,7 @@ export default function ManagerPackages() {
         )}
 
         {/* Loading */}
-        {!error && packages === null && (
+        {!displayError && packages === null && (
           <div className="space-y-4 p-5">
             {Array.from({ length: 5 }).map((_, index) => (
               <div key={index} className="flex items-center gap-4">
@@ -187,7 +202,7 @@ export default function ManagerPackages() {
         )}
 
         {/* Empty */}
-        {!error && packages !== null && filteredPackages.length === 0 && (
+        {!displayError && packages !== null && filteredPackages.length === 0 && (
           <div className="flex flex-col items-center px-6 py-16 text-center">
             <PackageOpen size={36} className="text-[#B77945]" />
 
@@ -202,7 +217,7 @@ export default function ManagerPackages() {
         )}
 
         {/* Table */}
-        {!error && filteredPackages.length > 0 && (
+        {!displayError && filteredPackages.length > 0 && (
           <div className="w-full overflow-x-auto">
             <Table className="min-w-[850px]">
               <TableHeader>
