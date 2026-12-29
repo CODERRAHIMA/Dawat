@@ -1,16 +1,21 @@
 "use client";
 
+import { useState, type ChangeEvent } from "react";
 import {
+  ImagePlus,
+  Loader2,
   Pencil,
   Plus,
   Trash2,
   UtensilsCrossed,
+  X,
 } from "lucide-react";
 
 import {
   foodCategoryOptions,
   type MenuItem,
 } from "@/lib/package-options";
+import { uploadImageToImgBB } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +30,7 @@ type Props = {
   onEdit: (index: number) => void;
   onDelete: (index: number) => void;
   onCancelEdit: () => void;
+  onUploadingChange?: (uploading: boolean) => void;
 };
 
 export default function PackageMenuItems({
@@ -37,7 +43,45 @@ export default function PackageMenuItems({
   onEdit,
   onDelete,
   onCancelEdit,
+  onUploadingChange,
 }: Props) {
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+
+    if (!file || uploadingImage) return;
+
+    try {
+      setUploadingImage(true);
+      onUploadingChange?.(true);
+      setUploadError(null);
+
+      const url = await uploadImageToImgBB(file);
+      setMenuDraft((prev) => ({
+        ...prev,
+        image: url,
+      }));
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to upload item image."
+      );
+    } finally {
+      setUploadingImage(false);
+      onUploadingChange?.(false);
+    }
+  };
+
+  const handleRemoveDraftImage = () => {
+    setMenuDraft((prev) => ({
+      ...prev,
+      image: "",
+    }));
+    setUploadError(null);
+  };
+
   return (
     <section className="space-y-4 border-t border-[#E9DFD1] pt-5">
       <h3 className="text-sm font-semibold uppercase tracking-wide text-[#81776D]">
@@ -108,35 +152,92 @@ export default function PackageMenuItems({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="menu-img" className="text-[#44382E]">
-              Item Image URL (Optional)
+            <Label htmlFor="menu-img-upload" className="text-[#44382E]">
+              Item Image (Optional)
             </Label>
-            <Input
-              id="menu-img"
-              type="url"
-              value={menuDraft.image ?? ""}
-              onChange={(e) =>
-                setMenuDraft((prev) => ({
-                  ...prev,
-                  image: e.target.value,
-                }))
-              }
-              placeholder="https://unsplash.com..."
-              className="h-10 rounded-xl border-[#E9DFD1] bg-white"
+
+            {menuDraft.image ? (
+              <div className="flex h-10 items-center justify-between gap-2 rounded-xl border border-[#E9DFD1] bg-white px-2.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <img
+                    src={menuDraft.image}
+                    alt={menuDraft.name || "Menu item preview"}
+                    className="size-7 shrink-0 rounded-md border border-[#E9DFD1] object-cover"
+                  />
+                  <span className="truncate text-xs font-medium text-[#302821]">
+                    Image uploaded
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <label
+                    htmlFor="menu-img-upload"
+                    className="cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium text-[#98663A] hover:bg-[#F5EBDD]"
+                  >
+                    {uploadingImage ? "..." : "Change"}
+                  </label>
+                  <button
+                    type="button"
+                    disabled={uploadingImage}
+                    onClick={handleRemoveDraftImage}
+                    aria-label="Remove item image"
+                    className="flex size-6 items-center justify-center rounded-md text-[#6F655B] hover:bg-[#B5472E]/10 hover:text-[#B5472E] disabled:opacity-50"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label
+                htmlFor="menu-img-upload"
+                className={`flex h-10 items-center justify-center gap-2 rounded-xl border border-dashed px-3 text-xs font-medium transition-colors ${
+                  uploadingImage
+                    ? "cursor-wait border-[#B77945]/50 bg-white text-[#6F655B]"
+                    : "cursor-pointer border-[#D8CBB8] bg-white text-[#44382E] hover:border-[#B77945] hover:bg-[#FFFCF7]"
+                }`}
+              >
+                {uploadingImage ? (
+                  <>
+                    <Loader2
+                      size={14}
+                      className="animate-spin text-[#B77945]"
+                    />
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <ImagePlus size={14} className="text-[#B77945]" />
+                    Upload photo (PNG, JPG, WebP)
+                  </>
+                )}
+              </label>
+            )}
+
+            <input
+              id="menu-img-upload"
+              type="file"
+              accept="image/*"
+              disabled={uploadingImage}
+              onChange={handleImageUpload}
+              className="sr-only"
             />
           </div>
         </div>
 
-        {menuError && (
+        {(menuError || uploadError) && (
           <p className="text-xs font-medium text-[#B5472E]">
-            {menuError}
+            {uploadError || menuError}
           </p>
         )}
 
         <div className="flex items-center gap-2 pt-1">
           <Button
             type="button"
-            onClick={onSave}
+            disabled={uploadingImage}
+            onClick={() => {
+              setUploadError(null);
+              onSave();
+            }}
             className="h-9 gap-1.5 rounded-xl bg-[#302821] px-4 text-xs font-semibold text-white hover:bg-[#44382E]"
           >
             <Plus size={14} />
@@ -149,7 +250,11 @@ export default function PackageMenuItems({
             <Button
               type="button"
               variant="ghost"
-              onClick={onCancelEdit}
+              disabled={uploadingImage}
+              onClick={() => {
+                setUploadError(null);
+                onCancelEdit();
+              }}
               className="h-9 rounded-xl text-xs text-[#6F655B]"
             >
               Cancel Edit
@@ -159,11 +264,11 @@ export default function PackageMenuItems({
       </div>
 
       {menuItems.length > 0 && (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {menuItems.map((item, index) => (
             <div
               key={`${item.name}-${index}`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#E9DFD1] bg-white p-3"
+              className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#E9DFD1] bg-white p-3"
             >
               <div className="flex min-w-0 items-center gap-3">
                 {item.image ? (

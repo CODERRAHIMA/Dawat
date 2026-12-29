@@ -78,8 +78,8 @@ export default function AddPackageDialog({
   const [maxGuests, setMaxGuests] = useState("");
 
   // Package images
-  const [imageInput, setImageInput] = useState("");
   const [images, setImages] = useState<string[]>([]);
+  const [uploadingPackageImages, setUploadingPackageImages] = useState(false);
 
   // Additional information
   const [infoInput, setInfoInput] = useState("");
@@ -90,10 +90,13 @@ export default function AddPackageDialog({
   const [menuDraft, setMenuDraft] = useState<MenuItem>(EMPTY_MENU_ITEM);
   const [editingMenuIndex, setEditingMenuIndex] = useState<number | null>(null);
   const [menuError, setMenuError] = useState<string | null>(null);
+  const [uploadingMenuImage, setUploadingMenuImage] = useState(false);
 
   // Form status
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const isUploading = uploadingPackageImages || uploadingMenuImage;
 
   // Reset form
   const resetForm = () => {
@@ -105,8 +108,8 @@ export default function AddPackageDialog({
     setMinGuests("");
     setMaxGuests("");
 
-    setImageInput("");
     setImages([]);
+    setUploadingPackageImages(false);
 
     setInfoInput("");
     setAdditionalInfo([]);
@@ -115,21 +118,14 @@ export default function AddPackageDialog({
     setMenuDraft(EMPTY_MENU_ITEM);
     setEditingMenuIndex(null);
     setMenuError(null);
+    setUploadingMenuImage(false);
 
     setFormError(null);
   };
 
   // Package image handlers
-  const handleAddImage = () => {
-    const trimmed = imageInput.trim();
-
-    if (!trimmed) return;
-
-    if (!images.includes(trimmed)) {
-      setImages((prev) => [...prev, trimmed]);
-    }
-
-    setImageInput("");
+  const handleAddUploadedImages = (urls: string[]) => {
+    setImages((prev) => Array.from(new Set([...prev, ...urls])));
   };
 
   const handleRemoveImage = (index: number) => {
@@ -218,14 +214,15 @@ export default function AddPackageDialog({
     e.preventDefault();
     setFormError(null);
 
+    if (isUploading) {
+      setFormError("Please wait until image upload finishes.");
+      return;
+    }
+
     if (!email) {
       setFormError("Manager email is required.");
       return;
     }
-
-    const finalImages = imageInput.trim()
-      ? Array.from(new Set([...images, imageInput.trim()]))
-      : images;
 
     const finalInfo = infoInput.trim()
       ? [...additionalInfo, infoInput.trim()]
@@ -236,8 +233,8 @@ export default function AddPackageDialog({
       return;
     }
 
-    if (finalImages.length === 0) {
-      setFormError("Please add at least one package image URL.");
+    if (images.length === 0) {
+      setFormError("Please upload at least one package image.");
       return;
     }
 
@@ -278,7 +275,7 @@ export default function AddPackageDialog({
       pricePerPerson: parsedPrice,
       minGuests: parsedMin,
       maxGuests: parsedMax,
-      images: finalImages,
+      images,
       menuItems,
       additionalInfo: finalInfo,
       currency: "BDT",
@@ -314,11 +311,11 @@ export default function AddPackageDialog({
     }
   };
 
-  return (
+    return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!submitting) {
+        if (!submitting && !isUploading) {
           onOpenChange(nextOpen);
         }
       }}
@@ -359,11 +356,10 @@ export default function AddPackageDialog({
           />
 
           <PackageImages
-            imageInput={imageInput}
-            setImageInput={setImageInput}
             images={images}
-            onAddImage={handleAddImage}
+            onAddUploadedImages={handleAddUploadedImages}
             onRemoveImage={handleRemoveImage}
+            onUploadingChange={setUploadingPackageImages}
           />
 
           <PackageMenuItems
@@ -376,6 +372,7 @@ export default function AddPackageDialog({
             onEdit={handleEditMenuItem}
             onDelete={handleDeleteMenuItem}
             onCancelEdit={handleCancelMenuEdit}
+            onUploadingChange={setUploadingMenuImage}
           />
 
           <PackageAdditionalInfo
@@ -390,7 +387,7 @@ export default function AddPackageDialog({
             <Button
               type="button"
               variant="outline"
-              disabled={submitting}
+              disabled={submitting || isUploading}
               onClick={() => onOpenChange(false)}
               className="h-11 rounded-xl border-[#E9DFD1] bg-white px-5 text-[#44382E]"
             >
@@ -399,7 +396,7 @@ export default function AddPackageDialog({
 
             <Button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || isUploading}
               className="h-11 rounded-xl bg-[#B77945] px-6 font-semibold text-white hover:bg-[#98663A]"
             >
               {submitting && (

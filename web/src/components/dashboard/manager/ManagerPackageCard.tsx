@@ -40,6 +40,7 @@ export default function ManagerPackageCard({ pkg }: { pkg: ManagerPackage }) {
                 src={pkg.images[0]}
                 alt={pkg.name}
                 fill
+                unoptimized
                 sizes="48px"
                 className="object-cover"
               />
@@ -111,7 +112,7 @@ export default function ManagerPackageCard({ pkg }: { pkg: ManagerPackage }) {
             type="button"
             variant="outline"
             size="icon"
-            title="Edit package (coming soon)"
+            title="Edit package"
             disabled
             className="size-9 rounded-lg border-[#E9DFD1]"
           >
@@ -122,7 +123,7 @@ export default function ManagerPackageCard({ pkg }: { pkg: ManagerPackage }) {
             type="button"
             variant="outline"
             size="icon"
-            title="Delete package (coming soon)"
+            title="Delete package"
             disabled
             className="size-9 rounded-lg border-[#E9DFD1]"
           >

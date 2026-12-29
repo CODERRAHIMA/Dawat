@@ -36,7 +36,7 @@ export default async function DashboardLayout({
     <SidebarProvider>
       <DashboardSidebar role={role} user={session.user} />
 
-      <SidebarInset className="bg-[#F7F5EF]">
+      <SidebarInset className="min-w-0 overflow-x-hidden bg-[#F7F5EF]">
         <DashboardHeader role={role} />
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </SidebarInset>

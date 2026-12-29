@@ -57,6 +57,7 @@ export default function PackageImageGallery({
           alt={`${packageName} - Image ${activeIndex + 1}`}
           fill
           priority
+          unoptimized
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover transition-opacity duration-300"
         />
@@ -111,6 +112,7 @@ export default function PackageImageGallery({
                 src={image}
                 alt={`${packageName} thumbnail ${index + 1}`}
                 fill
+                unoptimized
                 sizes="(max-width: 1024px) 25vw, 12vw"
                 className="object-cover"
               />

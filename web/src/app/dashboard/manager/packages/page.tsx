@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PackageOpen, Plus, TriangleAlert } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  Eye,
+  ImageOff,
+  PackageOpen,
+  Plus,
+  TriangleAlert,
+} from "lucide-react";
 
 import type { ManagerPackage } from "@/lib/package-options";
 import { useSession } from "@/lib/auth-client";
@@ -124,14 +132,14 @@ export default function ManagerPackages() {
   }, [packages, activeTab]);
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-serif text-4xl font-bold text-[#302821]">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="font-serif text-3xl font-bold text-[#302821] sm:text-4xl">
             My Catering Packages
           </h2>
-          <p className="mt-2 text-sm text-[#6F655B]">
+          <p className="mt-2 text-xs sm:text-sm text-[#6F655B]">
             Manage your catering packages and track their availability.
           </p>
         </div>
@@ -139,7 +147,7 @@ export default function ManagerPackages() {
         <Button
           type="button"
           onClick={() => setIsAddOpen(true)}
-          className="h-11 cursor-pointer gap-2 rounded-xl bg-[#B77945] px-5 font-semibold text-white shadow-none hover:bg-[#98663A]"
+          className="h-10 w-full shrink-0 cursor-pointer gap-2 rounded-xl bg-[#B77945] px-4 font-semibold text-white shadow-none hover:bg-[#98663A] sm:h-11 sm:w-auto sm:px-5"
         >
           <Plus size={17} />
           Add Package
@@ -150,15 +158,15 @@ export default function ManagerPackages() {
       <PackageStats packages={packages ?? []} />
 
       {/* Table Container */}
-      <div className="overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] shadow-[0_8px_30px_rgba(48,40,33,0.04)]">
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] shadow-[0_8px_30px_rgba(48,40,33,0.04)]">
         {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#E9DFD1] p-4">
+        <div className="flex gap-2 overflow-x-auto border-b border-[#E9DFD1] p-3 sm:flex-wrap sm:overflow-visible sm:p-4">
           {tabs.map((tab) => (
             <button
               key={tab.value}
               type="button"
               onClick={() => setActiveTab(tab.value)}
-              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${
                 activeTab === tab.value
                   ? "border-[#302821] bg-[#302821] text-white"
                   : "border-[#E9DFD1] bg-white text-[#6F655B] hover:bg-[#F7F5EF]"
@@ -220,7 +228,92 @@ export default function ManagerPackages() {
 
         {/* Table */}
         {!displayError && filteredPackages.length > 0 && (
-          <div className="w-full overflow-x-auto">
+          <>
+          <div className="grid gap-3 p-3 md:hidden">
+            {filteredPackages.map((pkg) => (
+              <article
+                key={pkg._id}
+                className="min-w-0 rounded-xl border border-[#E9DFD1] bg-white p-3"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#F5EBDD]">
+                    {pkg.images?.[0] ? (
+                      <Image
+                        src={pkg.images[0]}
+                        alt={pkg.name}
+                        fill
+                        unoptimized
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <ImageOff
+                        size={18}
+                        className="absolute inset-0 m-auto text-[#B77945]"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-[#302821]">
+                      {pkg.name}
+                    </p>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-[#81776D]">
+                      {pkg.shortDescription}
+                    </p>
+                    <p className="mt-1 text-xs text-[#6F655B]">
+                      {pkg.category}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#E9DFD1] pt-3 text-xs">
+                  <div>
+                    <p className="text-[#81776D]">Price</p>
+                    <p className="mt-0.5 font-semibold text-[#302821]">
+                      ৳{pkg.pricePerPerson.toLocaleString("en-BD")}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#81776D]">Guests</p>
+                    <p className="mt-0.5 font-semibold text-[#302821]">
+                      {pkg.minGuests}
+                      {pkg.maxGuests ? ` – ${pkg.maxGuests}` : "+"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#81776D]">Menu</p>
+                    <p className="mt-0.5 font-semibold text-[#302821]">
+                      {pkg.menuItems?.length ?? 0} items
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-[#E9DFD1] pt-3">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                      pkg.status === "DRAFT"
+                        ? "bg-[#F5EBDD] text-[#8F5A2C]"
+                        : pkg.isActive
+                          ? "bg-[#EDF3E4] text-[#526B35]"
+                          : "bg-[#FCE8E6] text-[#B5472E]"
+                    }`}
+                  >
+                    {pkg.status === "DRAFT"
+                      ? "Draft"
+                      : pkg.isActive
+                        ? "Published"
+                        : "Unavailable"}
+                  </span>
+                  <Link
+                    href={`/packages/${pkg._id}`}
+                    aria-label={`View ${pkg.name} details`}
+                    className="inline-flex size-9 items-center justify-center rounded-lg border border-[#E9DFD1] text-[#6F655B]"
+                  >
+                    <Eye size={16} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="hidden w-full overflow-x-auto md:block">
             <Table className="min-w-[850px]">
               <TableHeader>
                 <TableRow className="border-[#E9DFD1] bg-[#F7F5EF] hover:bg-[#F7F5EF]">
@@ -243,6 +336,7 @@ export default function ManagerPackages() {
               </TableBody>
             </Table>
           </div>
+          </>
         )}
       </div>
 
