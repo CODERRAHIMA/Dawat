@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ImageOff, Store, Users } from "lucide-react";
 
 export type PackageListItem = {
@@ -19,15 +22,23 @@ type PackageCardProps = {
 };
 
 export default function PackageCard({ pkg, priority = false }: PackageCardProps) {
+  const reduce = useReducedMotion();
   const cover = pkg.images?.[0];
   const businessName = pkg.businessId?.businessName;
 
   return (
-    <Link
-      href={`/packages/${pkg._id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] shadow-[0_8px_30px_rgba(48,40,33,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(48,40,33,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B77945] focus-visible:ring-offset-2"
+    <motion.div
+      initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: reduce ? 0 : 0.55, ease: "easeOut" }}
+      className="h-full"
     >
-      {/* Image */}
+      <Link
+        href={`/packages/${pkg._id}`}
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] shadow-[0_8px_30px_rgba(48,40,33,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_40px_rgba(48,40,33,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B77945] focus-visible:ring-offset-2"
+      >
+        {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-[#F5EBDD]">
         {cover ? (
           <Image
@@ -93,7 +104,8 @@ export default function PackageCard({ pkg, priority = false }: PackageCardProps)
             />
           </span>
         </div>
-      </div>
-    </Link>
+        </div>
+      </Link>
+    </motion.div>
   );
 }

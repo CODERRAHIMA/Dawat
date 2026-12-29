@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   Eye,
@@ -21,6 +22,7 @@ import { signIn } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState<"email" | "google" | null>(null);
 
@@ -87,19 +89,30 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#F7F5EF] px-4 pb-12 pt-15 sm:pt-28">
       <div className="w-full max-w-[540px]">
         {/* Back to Home */}
-        <Link
+        <motion.div
+          initial={{ opacity: 0, x: reduce ? 0 : -16 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: reduce ? 0 : 0.45, ease: "easeOut" }}
+        >
+          <Link
           href="/"
           className="group mb-4 inline-flex items-center gap-2 rounded-full px-2 py-1 text-sm font-medium text-[#81776D] transition-colors hover:text-[#B77945]"
-        >
-          <ArrowLeft
-            size={16}
-            className="transition-transform duration-200 group-hover:-translate-x-0.5"
-          />
-          Back to Home
-        </Link>
+          >
+            <ArrowLeft
+              size={16}
+              className="transition-transform duration-200 group-hover:-translate-x-0.5"
+            />
+            Back to Home
+          </Link>
+        </motion.div>
 
         {/* Login Form */}
-        <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] px-6 py-8 shadow-[0_12px_45px_rgba(48,40,33,0.06)] sm:px-9 sm:py-10">
+        <motion.div
+          initial={{ opacity: 0, y: reduce ? 0 : 24, scale: reduce ? 1 : 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: reduce ? 0 : 0.55, delay: reduce ? 0 : 0.08, ease: "easeOut" }}
+          className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] px-6 py-8 shadow-[0_12px_45px_rgba(48,40,33,0.06)] sm:px-9 sm:py-10"
+        >
           {/* Heading */}
           <div className="mb-6 text-center">
             <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
@@ -236,7 +249,7 @@ export default function LoginPage() {
               Create account
             </Link>
           </p>
-        </div>
+        </motion.div>
       </div>
     </main>
   );

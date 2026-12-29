@@ -42,16 +42,33 @@ const NAV_ICONS: Record<string, typeof Home> = {
   "/contact": PhoneCall,
 };
 
-const ACCOUNT_LINKS = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-];
-
 type NavUser = {
   name: string;
   email: string;
   image?: string | null;
   role?: "CUSTOMER" | "MANAGER" | "ADMIN" | null;
+};
+
+const getAccountLinks = (role?: NavUser["role"]) => {
+  const rolePath =
+    role === "MANAGER"
+      ? "manager"
+      : role === "ADMIN"
+        ? "admin"
+        : "customer";
+
+  return [
+    {
+      label: "Dashboard",
+      href: `/dashboard/${rolePath}`,
+      icon: LayoutDashboard,
+    },
+    {
+      label: "Profile",
+      href: `/dashboard/${rolePath}/profile`,
+      icon: User,
+    },
+  ];
 };
 
 const isActiveLink = (pathname: string, href: string) =>
@@ -121,6 +138,7 @@ function UserAvatar({
 function UserPopover({ user }: { user: NavUser }) {
   const [isOpen, setIsOpen] = useState(false);
   const { logout, isLoggingOut } = useLogout(() => setIsOpen(false));
+  const accountLinks = getAccountLinks(user.role);
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -162,7 +180,7 @@ function UserPopover({ user }: { user: NavUser }) {
         </PopoverHeader>
 
         <div className="px-2">
-          {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
+          {accountLinks.map(({ label, href, icon: Icon }) => (
             <Link
               key={href}
               href={href}
@@ -221,6 +239,7 @@ function MobileMenu({
   onClose: () => void;
 }) {
   const { logout, isLoggingOut } = useLogout(onClose);
+  const accountLinks = getAccountLinks(user?.role);
 
   return (
     <div
@@ -303,7 +322,7 @@ function MobileMenu({
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  {ACCOUNT_LINKS.map(({ label, href, icon: Icon }) => (
+                  {accountLinks.map(({ label, href, icon: Icon }) => (
                     <Link
                       key={href}
                       href={href}

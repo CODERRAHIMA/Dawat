@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, UtensilsCrossed } from "lucide-react";
 
 import PackageCard, {
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function FeaturedPackages() {
+  const reduce = useReducedMotion();
   const [packages, setPackages] = useState<PackageListItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,7 +46,13 @@ export default function FeaturedPackages() {
     <section className="bg-[#F7F5EF] px-6 py-16 lg:px-10 lg:py-20">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: reduce ? 0 : 0.55, ease: "easeOut" }}
+          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+        >
           <div>
             <h2 className="font-serif text-3xl font-bold text-[#302821] sm:text-5xl">
               Featured Catering{" "}
@@ -68,7 +76,7 @@ export default function FeaturedPackages() {
               className="transition-transform duration-200 group-hover:translate-x-1"
             />
           </Button>
-        </div>
+        </motion.div>
 
         {/* Content */}
         <div className="mt-10">

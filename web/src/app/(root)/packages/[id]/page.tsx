@@ -14,6 +14,7 @@ import MenuItemCard, {
   type MenuItem,
 } from "@/components/packages/MenuItemCard";
 import PackageImageGallery from "@/components/packages/PackageImageGallery";
+import MotionReveal from "@/components/utils/MotionReveal";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -97,23 +98,26 @@ export default async function PackageDetailsPage({
     <main className="min-h-screen bg-[#F7F5EF] pb-20 pt-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Breadcrumb */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-7 flex flex-wrap items-center gap-2 text-sm text-[#81776D]"
-        >
-          <Link href="/" className="transition hover:text-[#B77945]">
-            Home
-          </Link>
-          <span>/</span>
-          <Link href="/packages" className="transition hover:text-[#B77945]">
-            Packages
-          </Link>
-          <span>/</span>
-          <span className="font-medium text-[#44382E]">{pkg.name}</span>
-        </nav>
+        <MotionReveal>
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-7 flex flex-wrap items-center gap-2 text-[11px] sm:text-sm text-[#81776D]"
+          >
+            <Link href="/" className="transition hover:text-[#B77945]">
+              Home
+            </Link>
+            <span>/</span>
+            <Link href="/packages" className="transition hover:text-[#B77945]">
+              Packages
+            </Link>
+            <span>/</span>
+            <span className="font-medium text-[#44382E]">{pkg.name}</span>
+          </nav>
+        </MotionReveal>
 
         {/* Hero */}
-        <section className="grid items-start gap-9 lg:grid-cols-2 lg:gap-12">
+        <MotionReveal delay={0.08}>
+          <section className="grid items-start gap-9 lg:grid-cols-2 lg:gap-12">
           {/* Image Gallery */}
           <PackageImageGallery images={pkg.images} packageName={pkg.name} />
 
@@ -183,10 +187,12 @@ export default async function PackageDetailsPage({
               <BookPackageButton />
             </div>
           </div>
-        </section>
+          </section>
+        </MotionReveal>
 
         {/* Menu Items */}
-        <section className="mt-16">
+        <MotionReveal delay={0.08} className="mt-16">
+          <section>
           <div className="mb-6 flex items-center gap-5">
             <h2 className="shrink-0 font-serif text-3xl font-bold text-[#302821]">
               Menu Items
@@ -202,10 +208,12 @@ export default async function PackageDetailsPage({
               />
             ))}
           </div>
-        </section>
+          </section>
+        </MotionReveal>
 
         {/* About & Additional Information */}
-        <section className="mt-14 grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <MotionReveal delay={0.08} className="mt-14">
+          <section className="grid gap-8 lg:grid-cols-2 lg:gap-12">
           <div>
             <div className="mb-5 flex items-center gap-5">
               <h2 className="shrink-0 font-serif text-3xl font-bold text-[#302821]">
@@ -269,7 +277,8 @@ export default async function PackageDetailsPage({
               ))}
             </ul>
           </div>
-        </section>
+          </section>
+        </MotionReveal>
       </div>
     </main>
   );

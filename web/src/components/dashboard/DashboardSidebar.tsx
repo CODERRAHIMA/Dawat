@@ -45,7 +45,7 @@ type NavItem = {
 const NAV: Record<Role, NavItem[]> = {
   customer: [
     {
-      label: "Dashboard",
+      label: "Overview",
       title: "Dashboard Overview",
       href: "/dashboard/customer",
       icon: LayoutDashboard,
@@ -72,7 +72,7 @@ const NAV: Record<Role, NavItem[]> = {
 
   manager: [
     {
-      label: "Dashboard",
+      label: "Overview",
       title: "Dashboard Overview",
       href: "/dashboard/manager",
       icon: LayoutDashboard,
@@ -111,7 +111,7 @@ const NAV: Record<Role, NavItem[]> = {
 
   admin: [
     {
-      label: "Dashboard",
+      label: "Overview",
       title: "Dashboard Overview",
       href: "/dashboard/admin",
       icon: LayoutDashboard,

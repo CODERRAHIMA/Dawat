@@ -5,6 +5,7 @@ import PackageCard, {
   type PackageListItem,
 } from "@/components/packages/PackageCard";
 import PackageFilters from "@/components/packages/PackageFilters";
+import MotionReveal from "@/components/utils/MotionReveal";
 import {
   categoryOptions,
   priceRangeOptions,
@@ -178,34 +179,37 @@ export default async function PackagesPage({
     <main className="min-h-screen bg-[#F7F5EF] pb-20 pt-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="text-sm text-[#81776D]">
-          <Link href="/" className="transition-colors hover:text-[#B77945]">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <span aria-current="page" className="text-[#44382E]">
-            Packages
-          </span>
-        </nav>
+        <MotionReveal>
+          <nav aria-label="Breadcrumb" className="text-sm text-[#81776D]">
+            <Link href="/" className="transition-colors hover:text-[#B77945]">
+              Home
+            </Link>
+            <span className="mx-2">/</span>
+            <span aria-current="page" className="text-[#44382E]">
+              Packages
+            </span>
+          </nav>
+        </MotionReveal>
 
         {/* Heading */}
-        <header className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <h1 className="font-serif text-4xl font-bold text-[#302821] sm:text-5xl">
-              Catering Packages
-            </h1>
-            <p className="mt-3 text-base leading-7 text-[#6F655B]">
-              Discover trusted catering packages for weddings, corporate events,
-              and family celebrations with transparent per-person pricing.
-            </p>
-          </div>
-        </header>
-
+        <MotionReveal delay={0.08}>
+          <header className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <h1 className="font-serif text-4xl font-bold text-[#302821] sm:text-5xl">
+                Catering Packages
+              </h1>
+              <p className="mt-3 text-base leading-7 text-[#6F655B]">
+                Discover trusted catering packages for weddings, corporate events,
+                and family celebrations with transparent per-person pricing.
+              </p>
+            </div>
+          </header>
+        </MotionReveal>
 
         {/* Filters */}
-        <div className="mt-8">
+        <MotionReveal delay={0.16} className="mt-8">
           <PackageFilters total={meta?.total ?? null} />
-        </div>
+        </MotionReveal>
 
         {/* Results */}
         <div className="mt-8">
