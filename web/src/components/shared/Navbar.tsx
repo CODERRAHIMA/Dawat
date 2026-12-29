@@ -60,7 +60,7 @@ const getAccountLinks = (role?: NavUser["role"]) => {
   return [
     {
       label: "Dashboard",
-      href: `/dashboard/${rolePath}`,
+      href: `/dashboard/${rolePath}/overview`,
       icon: LayoutDashboard,
     },
     {

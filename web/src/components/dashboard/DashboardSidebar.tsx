@@ -47,7 +47,7 @@ const NAV: Record<Role, NavItem[]> = {
     {
       label: "Overview",
       title: "Dashboard Overview",
-      href: "/dashboard/customer",
+      href: "/dashboard/customer/overview",
       icon: LayoutDashboard,
     },
     {
@@ -74,7 +74,7 @@ const NAV: Record<Role, NavItem[]> = {
     {
       label: "Overview",
       title: "Dashboard Overview",
-      href: "/dashboard/manager",
+      href: "/dashboard/manager/overview",
       icon: LayoutDashboard,
     },
     {
@@ -113,7 +113,7 @@ const NAV: Record<Role, NavItem[]> = {
     {
       label: "Overview",
       title: "Dashboard Overview",
-      href: "/dashboard/admin",
+      href: "/dashboard/admin/overview",
       icon: LayoutDashboard,
     },
     {

@@ -1,11 +1,11 @@
 import React from 'react';
 
-const overview = () => {
+const page = () => {
     return (
         <div>
-            customer dashboard
+          overview page customer  
         </div>
     );
 };
 
-export default overview;
+export default page;

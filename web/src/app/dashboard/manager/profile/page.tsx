@@ -1,11 +1,11 @@
 import React from 'react';
 
-const overview = () => {
+const page = () => {
     return (
         <div>
-            manager overview
+            profile page manager
         </div>
     );
 };
 
-export default overview;
+export default page;
