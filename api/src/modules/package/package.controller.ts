@@ -143,8 +143,55 @@ const getPackageById = async (
   }
 };
 
+// Create a new catering package
+const createPackage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const category = pickFrom(PACKAGE_CATEGORIES, req.body?.category);
+
+    if (!category) {
+      res.status(400).json({
+        success: false,
+        message: "Valid catering category is required",
+      });
+      return;
+    }
+
+    const data = await packageService.createPackage({
+      ...req.body,
+      category,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Package created successfully",
+      data,
+    });
+  } catch (error) {
+    if (error instanceof Error && "statusCode" in error) {
+      const statusCode = Number(
+        (error as Error & { statusCode?: number }).statusCode,
+      );
+
+      if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 600) {
+        res.status(statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+    }
+
+    next(error);
+  }
+};
+
 export const packageController = {
   getAllPackages,
   getMyPackages,
   getPackageById,
+  createPackage,
 };

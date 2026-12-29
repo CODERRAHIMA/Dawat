@@ -12,6 +12,29 @@ export type PackageQuery = {
   limit?: number;
 };
 
+export type CreateMenuItemInput = {
+  name: string;
+  description: string;
+  category: string;
+  image?: string | null;
+};
+
+export type CreatePackageInput = {
+  email: string;
+  name: string;
+  shortDescription?: string;
+  description: string;
+  category: string;
+  pricePerPerson: number;
+  minGuests: number;
+  maxGuests?: number | null;
+  images: string[];
+  menuItems: CreateMenuItemInput[];
+  additionalInfo?: string[];
+  currency?: string;
+  isActive?: boolean;
+};
+
 const escapeRegex = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -101,8 +124,122 @@ const getPackageById = async (id: string) => {
     .lean();
 };
 
+// Create a new catering package (starts as DRAFT until admin approves)
+const createPackage = async (payload: CreatePackageInput) => {
+  const email = payload.email?.toLowerCase().trim();
+  const name = payload.name?.trim();
+  const description = payload.description?.trim();
+  const category = payload.category?.trim();
+
+  if (!email) {
+    throw Object.assign(new Error("Manager email is required."), {
+      statusCode: 400,
+    });
+  }
+
+  if (!name || !description || !category) {
+    throw Object.assign(
+      new Error("Package name, description, and category are required."),
+      { statusCode: 400 }
+    );
+  }
+
+  const pricePerPerson = Number(payload.pricePerPerson);
+  const minGuests = Number(payload.minGuests);
+  const maxGuests =
+    payload.maxGuests === null || payload.maxGuests === undefined
+      ? null
+      : Number(payload.maxGuests);
+
+  if (!Number.isFinite(pricePerPerson) || pricePerPerson <= 0) {
+    throw Object.assign(
+      new Error("Price per person must be greater than 0."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (!Number.isFinite(minGuests) || minGuests < 1) {
+    throw Object.assign(
+      new Error("Minimum guest count must be at least 1."),
+      { statusCode: 400 }
+    );
+  }
+
+  if (
+    maxGuests !== null &&
+    (!Number.isFinite(maxGuests) || maxGuests < minGuests)
+  ) {
+    throw Object.assign(
+      new Error("Maximum guests cannot be less than minimum guests."),
+      { statusCode: 400 }
+    );
+  }
+
+  const images = Array.isArray(payload.images)
+    ? payload.images.map((url) => url.trim()).filter(Boolean)
+    : [];
+
+  if (images.length === 0) {
+    throw Object.assign(
+      new Error("At least one package image is required."),
+      { statusCode: 400 }
+    );
+  }
+
+  const menuItems = Array.isArray(payload.menuItems)
+    ? payload.menuItems.map((item) => ({
+        name: item.name?.trim() ?? "",
+        description: item.description?.trim() ?? "",
+        category: item.category?.trim() ?? "Other",
+        image: item.image?.trim() || null,
+      }))
+    : [];
+
+  if (
+    menuItems.length === 0 ||
+    menuItems.some((item) => !item.name || !item.description)
+  ) {
+    throw Object.assign(
+      new Error("Each menu item must include a name and short description."),
+      { statusCode: 400 }
+    );
+  }
+
+  const additionalInfo = Array.isArray(payload.additionalInfo)
+    ? payload.additionalInfo.map((info) => info.trim()).filter(Boolean)
+    : [];
+
+  const business = await Business.findOne({ email }).select("_id").lean();
+
+  if (!business) {
+    throw Object.assign(
+      new Error("No catering business found for this manager email."),
+      { statusCode: 404 }
+    );
+  }
+
+  return await Package.create({
+    businessId: business._id,
+    name,
+    shortDescription:
+      payload.shortDescription?.trim() || description.slice(0, 140),
+    description,
+    category,
+    pricePerPerson,
+    minGuests,
+    maxGuests,
+    images,
+    menuItems,
+    additionalInfo,
+    currency: payload.currency?.trim() || "BDT",
+    status: "DRAFT",
+    isActive: payload.isActive ?? true,
+  });
+};
+
 export const packageService = {
   getAllPackages,
   getPackageById,
   getMyPackages,
+  createPackage,
 };
