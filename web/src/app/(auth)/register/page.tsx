@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { signIn, signUp } from "@/lib/auth-client";
+import { uploadImageToImgBB } from "@/lib/upload-image";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -31,25 +32,35 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [pending, setPending] = useState<"email" | "google" | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    setPreviewUrl(URL.createObjectURL(file));
+    e.target.value = "";
+    if (!file || uploadingImage) return;
+
+    try {
+      setUploadingImage(true);
+      setUploadError(null);
+      const uploadedUrl = await uploadImageToImgBB(file);
+      setProfileImageUrl(uploadedUrl);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to upload profile image.",
+      );
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleRemoveImage = () => {
-    setPreviewUrl(null);
+    setProfileImageUrl(null);
+    setUploadError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -62,7 +73,7 @@ export default function RegisterPage() {
 
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (pending) return;
+    if (pending || uploadingImage) return;
 
     const formData = new FormData(e.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
@@ -87,7 +98,12 @@ export default function RegisterPage() {
     setPending("email");
 
     try {
-      const { error } = await signUp.email({ name, email, password: pwd });
+      const { error } = await signUp.email({
+        name,
+        email,
+        password: pwd,
+        ...(profileImageUrl ? { image: profileImageUrl } : {}),
+      });
 
       if (error) {
         alert(error.message || "Unable to create your account.");
@@ -118,9 +134,7 @@ export default function RegisterPage() {
         alert("Google Signin Successful.");
       }
     } catch {
-      alert(
-        "Unable to continue with Google right now. Please try again.",
-      );
+      alert("Unable to continue with Google right now. Please try again.");
     } finally {
       setPending(null);
     }
@@ -151,7 +165,11 @@ export default function RegisterPage() {
         <motion.div
           initial={{ opacity: 0, y: reduce ? 0 : 24, scale: reduce ? 1 : 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: reduce ? 0 : 0.55, delay: reduce ? 0 : 0.08, ease: "easeOut" }}
+          transition={{
+            duration: reduce ? 0 : 0.55,
+            delay: reduce ? 0 : 0.08,
+            ease: "easeOut",
+          }}
           className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] px-6 py-8 shadow-[0_12px_45px_rgba(48,40,33,0.06)] sm:px-9 sm:py-10"
         >
           {/* Heading */}
@@ -172,14 +190,11 @@ export default function RegisterPage() {
                 type="button"
                 variant="outline"
                 onClick={handleGoogleSignIn}
-                disabled={pending !== null}
+                disabled={pending !== null || uploadingImage}
                 className="h-12 w-full cursor-pointer gap-3 rounded-xl border-[#E9DFD1] bg-white text-sm font-medium text-[#44382E] shadow-none transition-colors hover:bg-[#F7F5EF]"
               >
                 <Image src="/google.png" alt="" width={19} height={19} />
-                {pending === "google"
-                  ? "Connecting..."
-                  : "Sign up with Google"
-                }
+                {pending === "google" ? "Connecting..." : "Sign up with Google"}
               </Button>
 
               {/* Divider */}
@@ -194,12 +209,18 @@ export default function RegisterPage() {
                 <div className="relative">
                   <label
                     htmlFor="profileImage"
-                    className="group relative flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[#D5A66F] bg-[#F5EBDD] text-[#B77945] transition-all duration-300 hover:border-[#B77945] hover:bg-[#EFE2D0]"
+                    className={`group relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[#D5A66F] bg-[#F5EBDD] text-[#B77945] transition-all duration-300 ${
+                      uploadingImage
+                        ? "cursor-wait opacity-80"
+                        : "cursor-pointer hover:border-[#B77945] hover:bg-[#EFE2D0]"
+                    }`}
                   >
-                    {previewUrl ? (
+                    {uploadingImage ? (
+                      <Loader2 size={24} className="animate-spin" />
+                    ) : profileImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={previewUrl}
+                        src={profileImageUrl}
                         alt="Profile preview"
                         className="h-full w-full object-cover"
                       />
@@ -212,7 +233,7 @@ export default function RegisterPage() {
                     )}
                   </label>
 
-                  {previewUrl ? (
+                  {profileImageUrl && !uploadingImage ? (
                     <Button
                       type="button"
                       size="icon"
@@ -222,7 +243,7 @@ export default function RegisterPage() {
                     >
                       <X size={13} />
                     </Button>
-                  ) : (
+                  ) : !uploadingImage ? (
                     <label
                       htmlFor="profileImage"
                       aria-hidden="true"
@@ -230,16 +251,28 @@ export default function RegisterPage() {
                     >
                       <span className="text-lg leading-none">+</span>
                     </label>
-                  )}
+                  ) : null}
                 </div>
 
                 <label
                   htmlFor="profileImage"
                   className="mt-3 cursor-pointer text-xs font-medium text-[#B77945] transition-colors hover:text-[#302821]"
                 >
-                  {previewUrl ? "Change Profile Photo" : "Upload Profile Photo"}
-                  <span className="ml-1 text-[#A99B8A]">(Optional)</span>
+                  {uploadingImage
+                    ? "Uploading photo..."
+                    : profileImageUrl
+                      ? "Change Profile Photo"
+                      : "Upload Profile Photo"}
+                  {!uploadingImage && (
+                    <span className="ml-1 text-[#A99B8A]">(Optional)</span>
+                  )}
                 </label>
+
+                {uploadError && (
+                  <p className="mt-1.5 text-xs font-medium text-[#B5472E]">
+                    {uploadError}
+                  </p>
+                )}
 
                 <input
                   ref={fileInputRef}
@@ -247,6 +280,7 @@ export default function RegisterPage() {
                   name="profileImage"
                   type="file"
                   accept="image/*"
+                  disabled={uploadingImage}
                   onChange={handleImageChange}
                   className="sr-only"
                 />
@@ -455,6 +489,7 @@ export default function RegisterPage() {
                 {/* Register Button */}
                 <Button
                   type="submit"
+                  disabled={uploadingImage}
                   aria-busy={pending === "email"}
                   className="h-12 w-full cursor-pointer rounded-xl bg-[#B77945] text-base font-semibold text-white shadow-none transition-all duration-300 hover:bg-[#98663A] disabled:cursor-not-allowed disabled:opacity-70"
                 >
@@ -466,6 +501,8 @@ export default function RegisterPage() {
                       />
                       Creating account...
                     </>
+                  ) : uploadingImage ? (
+                    "Uploading photo..."
                   ) : (
                     "Create Account"
                   )}
