@@ -24,13 +24,15 @@ interface PersonalInfoFormProps {
   submitLabel?: string;
 }
 
-
 export default function PersonalInfoForm({
   initialName,
   email,
   initialImage,
   isSaving,
   onSave,
+  heading,
+  subheading,
+  submitLabel,
 }: PersonalInfoFormProps) {
   const [name, setName] = useState(initialName);
   const [image, setImage] = useState(initialImage || "/defaultProfile.jpg");
