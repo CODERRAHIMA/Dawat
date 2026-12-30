@@ -23,6 +23,40 @@ export interface CreateBookingPayload {
 }
 
 const createBooking = async (payload: CreateBookingPayload) => {
+  const db = mongoose.connection.db;
+  if (db) {
+    const customerId = String(payload.customerId ?? "").trim();
+    const filter = mongoose.Types.ObjectId.isValid(customerId)
+      ? {
+          $or: [
+            { _id: new mongoose.Types.ObjectId(customerId) },
+            { _id: customerId },
+          ],
+        }
+      : { _id: customerId };
+
+    const account = await db
+      .collection("user")
+      .findOne(filter as never, { projection: { role: 1 } });
+
+    if (!account) {
+      throw Object.assign(new Error("User account not found."), {
+        statusCode: 404,
+      });
+    }
+
+    const role = String(account.role ?? "customer")
+      .trim()
+      .toLowerCase();
+
+    if (role !== "customer") {
+      throw Object.assign(
+        new Error("Only customer accounts can book packages."),
+        { statusCode: 403 }
+      );
+    }
+  }
+
   if (!mongoose.Types.ObjectId.isValid(payload.packageId)) {
     throw Object.assign(new Error("Invalid package ID."), { statusCode: 400 });
   }

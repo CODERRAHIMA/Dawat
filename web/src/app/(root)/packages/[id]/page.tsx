@@ -118,165 +118,177 @@ export default async function PackageDetailsPage({
         {/* Hero */}
         <MotionReveal delay={0.08}>
           <section className="grid items-start gap-9 lg:grid-cols-2 lg:gap-12">
-          {/* Image Gallery */}
-          <PackageImageGallery images={pkg.images} packageName={pkg.name} />
+            {/* Image Gallery */}
+            <PackageImageGallery images={pkg.images} packageName={pkg.name} />
 
-          {/* Package Information */}
-          <div className="flex flex-col">
-            <span className="w-fit rounded-full bg-[#F3E4D0] px-4 py-1.5 text-sm font-semibold text-[#89572F]">
-              {pkg.category}
-            </span>
-
-            <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-[#302821] sm:text-5xl">
-              {pkg.name}
-            </h1>
-
-            <p className="mt-4 text-base leading-7 text-[#6F655B]">
-              {pkg.shortDescription}
-            </p>
-
-            <div className="my-6 h-px bg-[#E9DFD1]" />
-
-            {/* Package Stats */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="border-r border-[#E9DFD1] pr-2">
-                <Users size={21} className="mb-2 text-[#B77945]" />
-                <p className="text-xs text-[#81776D] sm:text-sm">Min Guests</p>
-                <p className="mt-1 font-serif text-[26px] font-bold text-[#302821]">
-                  {pkg.minGuests}
-                </p>
-              </div>
-
-              <div className="border-r border-[#E9DFD1] px-2">
-                <Users size={21} className="mb-2 text-[#B77945]" />
-                <p className="text-xs text-[#81776D] sm:text-sm">Max Guests</p>
-                <p className="mt-1 font-serif text-[26px] font-bold text-[#302821]">
-                  {pkg.maxGuests ?? "—"}
-                </p>
-              </div>
-
-              <div className="pl-2">
-                <Tag size={21} className="mb-2 text-[#B77945]" />
-                <p className="text-xs text-[#81776D] sm:text-sm">
-                  Price / Person
-                </p>
-                <p className="mt-1 font-serif text-[26px] font-bold text-[#302821]">
-                  ৳{pkg.pricePerPerson.toLocaleString("en-BD")}
-                </p>
-              </div>
-            </div>
-
-            <p className="mt-6 text-base leading-7 text-[#6F655B]">
-              {pkg.description}
-            </p>
-
-            {/* Business */}
-            <div className="mt-5 flex items-center gap-2 text-sm text-[#81776D]">
-              <MapPin size={16} className="shrink-0 text-[#B77945]" />
-              <span>
-                Provided by{" "}
-                <span className="font-semibold text-[#44382E]">
-                  {pkg.businessId?.businessName}
-                </span>
-                {pkg.businessId?.address ? ` · ${pkg.businessId.address}` : ""}
+            {/* Package Information */}
+            <div className="flex flex-col">
+              <span className="w-fit rounded-full bg-[#F3E4D0] px-4 py-1.5 text-sm font-semibold text-[#89572F]">
+                {pkg.category}
               </span>
-            </div>
 
-            {/* Booking */}
-            <div className="mt-7">
-              <BookPackageButton />
+              <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-[#302821] sm:text-5xl">
+                {pkg.name}
+              </h1>
+
+              <p className="mt-4 text-base leading-7 text-[#6F655B]">
+                {pkg.shortDescription}
+              </p>
+
+              <div className="my-6 h-px bg-[#E9DFD1]" />
+
+              {/* Package Stats */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="border-r border-[#E9DFD1] pr-2">
+                  <Users size={21} className="mb-2 text-[#B77945]" />
+                  <p className="text-xs text-[#81776D] sm:text-sm">
+                    Min Guests
+                  </p>
+                  <p className="mt-1 font-serif text-[26px] font-bold text-[#302821]">
+                    {pkg.minGuests}
+                  </p>
+                </div>
+
+                <div className="border-r border-[#E9DFD1] px-2">
+                  <Users size={21} className="mb-2 text-[#B77945]" />
+                  <p className="text-xs text-[#81776D] sm:text-sm">
+                    Max Guests
+                  </p>
+                  <p className="mt-1 font-serif text-[26px] font-bold text-[#302821]">
+                    {pkg.maxGuests ?? "—"}
+                  </p>
+                </div>
+
+                <div className="pl-2">
+                  <Tag size={21} className="mb-2 text-[#B77945]" />
+                  <p className="text-xs text-[#81776D] sm:text-sm">
+                    Price / Person
+                  </p>
+                  <p className="mt-1 font-serif text-[26px] font-bold text-[#302821]">
+                    ৳{pkg.pricePerPerson.toLocaleString("en-BD")}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-6 text-base leading-7 text-[#6F655B]">
+                {pkg.description}
+              </p>
+
+              {/* Business */}
+              <div className="mt-5 flex items-center gap-2 text-sm text-[#81776D]">
+                <MapPin size={16} className="shrink-0 text-[#B77945]" />
+                <span>
+                  Provided by{" "}
+                  <span className="font-semibold text-[#44382E]">
+                    {pkg.businessId?.businessName}
+                  </span>
+                  {pkg.businessId?.address
+                    ? ` · ${pkg.businessId.address}`
+                    : ""}
+                </span>
+              </div>
+
+              {/* Booking */}
+              <div className="mt-7">
+                <BookPackageButton
+                  packageId={pkg._id}
+                  packageName={pkg.name}
+                  pricePerPerson={pkg.pricePerPerson}
+                  minGuests={pkg.minGuests}
+                  maxGuests={pkg.maxGuests}
+                />
+              </div>
             </div>
-          </div>
           </section>
         </MotionReveal>
 
         {/* Menu Items */}
         <MotionReveal delay={0.08} className="mt-16">
           <section>
-          <div className="mb-6 flex items-center gap-5">
-            <h2 className="shrink-0 font-serif text-3xl font-bold text-[#302821]">
-              Menu Items
-            </h2>
-            <div className="h-px flex-1 bg-[#E9DFD1]" />
-          </div>
+            <div className="mb-6 flex items-center gap-5">
+              <h2 className="shrink-0 font-serif text-3xl font-bold text-[#302821]">
+                Menu Items
+              </h2>
+              <div className="h-px flex-1 bg-[#E9DFD1]" />
+            </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {pkg.menuItems.map((item, index) => (
-              <MenuItemCard
-                key={item._id ?? `${item.name}-${index}`}
-                item={item}
-              />
-            ))}
-          </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {pkg.menuItems.map((item, index) => (
+                <MenuItemCard
+                  key={item._id ?? `${item.name}-${index}`}
+                  item={item}
+                />
+              ))}
+            </div>
           </section>
         </MotionReveal>
 
         {/* About & Additional Information */}
         <MotionReveal delay={0.08} className="mt-14">
           <section className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <div>
-            <div className="mb-5 flex items-center gap-5">
-              <h2 className="shrink-0 font-serif text-3xl font-bold text-[#302821]">
-                About This Package
+            <div>
+              <div className="mb-5 flex items-center gap-5">
+                <h2 className="shrink-0 font-serif text-3xl font-bold text-[#302821]">
+                  About This Package
+                </h2>
+                <div className="h-px flex-1 bg-[#B77945]" />
+              </div>
+
+              <p className="text-base leading-7 text-[#6F655B]">
+                {pkg.description}
+              </p>
+
+              <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#F5E6D2] text-[#B77945]">
+                    <ConciergeBell size={23} />
+                  </span>
+                  <span className="text-sm font-medium text-[#44382E]">
+                    Professional Service
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#F5E6D2] text-[#B77945]">
+                    <Utensils size={23} />
+                  </span>
+                  <span className="text-sm font-medium text-[#44382E]">
+                    Quality Menu
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#F5E6D2] text-[#B77945]">
+                    <Users size={23} />
+                  </span>
+                  <span className="text-sm font-medium text-[#44382E]">
+                    Guest Friendly
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Additional Information */}
+            <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-6 sm:p-8">
+              <h2 className="font-serif text-2xl font-bold text-[#302821]">
+                Additional Information
               </h2>
-              <div className="h-px flex-1 bg-[#B77945]" />
+
+              <ul className="mt-5 space-y-3">
+                {pkg.additionalInfo.map((info, index) => (
+                  <li
+                    key={`${info}-${index}`}
+                    className="flex items-start gap-3 text-sm leading-6 text-[#5E5349]"
+                  >
+                    <CheckCircle2
+                      size={19}
+                      className="mt-0.5 shrink-0 text-[#B77945]"
+                    />
+                    {info}
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            <p className="text-base leading-7 text-[#6F655B]">
-              {pkg.description}
-            </p>
-
-            <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <div className="flex items-center gap-3">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#F5E6D2] text-[#B77945]">
-                  <ConciergeBell size={23} />
-                </span>
-                <span className="text-sm font-medium text-[#44382E]">
-                  Professional Service
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#F5E6D2] text-[#B77945]">
-                  <Utensils size={23} />
-                </span>
-                <span className="text-sm font-medium text-[#44382E]">
-                  Quality Menu
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#F5E6D2] text-[#B77945]">
-                  <Users size={23} />
-                </span>
-                <span className="text-sm font-medium text-[#44382E]">
-                  Guest Friendly
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Additional Information */}
-          <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-6 sm:p-8">
-            <h2 className="font-serif text-2xl font-bold text-[#302821]">
-              Additional Information
-            </h2>
-
-            <ul className="mt-5 space-y-3">
-              {pkg.additionalInfo.map((info, index) => (
-                <li
-                  key={`${info}-${index}`}
-                  className="flex items-start gap-3 text-sm leading-6 text-[#5E5349]"
-                >
-                  <CheckCircle2
-                    size={19}
-                    className="mt-0.5 shrink-0 text-[#B77945]"
-                  />
-                  {info}
-                </li>
-              ))}
-            </ul>
-          </div>
           </section>
         </MotionReveal>
       </div>

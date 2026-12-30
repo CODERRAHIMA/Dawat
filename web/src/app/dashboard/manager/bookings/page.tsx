@@ -12,9 +12,11 @@ import {
   Users,
   X,
   XCircle,
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
+import Link from "next/link";
 import {
   API_BASE,
   REQUEST_TABS,
@@ -23,6 +25,7 @@ import {
 import PackageStats, {
   type StatCardItem,
 } from "@/components/dashboard/PackageStats";
+import BookingDetailsModal from "@/components/dashboard/manager/bookings/BookingDetailsModal";
 
 export default function ManagerBookingsPage() {
   const { data: session, isPending: isSessionPending } = useSession();
@@ -38,6 +41,9 @@ export default function ManagerBookingsPage() {
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [detailsBooking, setDetailsBooking] = useState<BookingItem | null>(
+    null,
+  );
 
   const reloadBookings = useCallback(async () => {
     if (!managerId) return;
@@ -275,9 +281,12 @@ export default function ManagerBookingsPage() {
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-serif text-lg font-bold text-[#302821]">
+                    <Link
+                      href={`/packages/${booking.packageId}`}
+                      className="font-serif text-lg font-bold text-[#302821] transition hover:text-[#B77945] hover:underline"
+                    >
                       {booking.packageName}
-                    </h2>
+                    </Link>
                     <span className="rounded-full bg-[#F5EBDD] px-2.5 py-0.5 text-xs font-semibold text-[#B77945]">
                       {booking.category}
                     </span>
@@ -308,7 +317,7 @@ export default function ManagerBookingsPage() {
                       <MapPin className="h-3.5 w-3.5 text-[#B77945]" />
                       {booking.eventLocation}
                     </span>
-                                        <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5">
                       <Users className="h-3.5 w-3.5 text-[#B77945]" />
                       {booking.guestCount} guests × ৳
                       {booking.pricePerPerson.toLocaleString("en-US")}
@@ -332,44 +341,60 @@ export default function ManagerBookingsPage() {
                     </p>
                   </div>
 
-                  {booking.status === "PENDING" && (
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                          void handleDecision(booking._id, "CONFIRMED")
-                        }
-                        className="bg-emerald-600 text-white hover:bg-emerald-700"
-                      >
-                        {busy ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Check className="h-4 w-4" />
-                        )}
-                        Accept
-                      </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setDetailsBooking(booking)}
+                      className="border-[#D5C3AC] text-[#302821] hover:bg-[#EFE8DB]"
+                    >
+                      <Eye className="h-4 w-4" />
+                      View Details
+                    </Button>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() =>
-                          void handleDecision(booking._id, "REJECTED")
-                        }
-                        className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-                      >
-                        <X className="h-4 w-4" />
-                        Reject
-                      </Button>
-                    </div>
-                  )}
+                    {booking.status === "PENDING" && (
+                      <>
+                        <Button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleDecision(booking._id, "CONFIRMED")
+                          }
+                          className="bg-emerald-600 text-white hover:bg-emerald-700"
+                        >
+                          {busy ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Check className="h-4 w-4" />
+                          )}
+                          Accept
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleDecision(booking._id, "REJECTED")
+                          }
+                          className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                        >
+                          <X className="h-4 w-4" />
+                          Reject
+                        </Button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </article>
             );
           })}
         </div>
       )}
+      <BookingDetailsModal
+        booking={detailsBooking}
+        onClose={() => setDetailsBooking(null)}
+      />
     </div>
   );
 }
