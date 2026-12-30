@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -10,48 +11,67 @@ import {
   Flame,
   HeartHandshake,
   Users,
+  Utensils,
+  type LucideIcon,
 } from "lucide-react";
 
-const categories = [
-  {
-    value: "Wedding",
-    title: "Wedding",
-    description: "Grand banquets and shahi feasts for your special day.",
-    image: "/categories/wedding.jpg",
-    icon: HeartHandshake,
-  },
-  {
-    value: "Corporate Event",
-    title: "Corporate Event",
-    description: "Polished service for meetings, seminars, and office lunches.",
-    image: "/categories/corporate.jpg",
-    icon: Briefcase,
-  },
-  {
-    value: "Birthday Party",
-    title: "Birthday Party",
-    description: "Fun, crowd-pleasing menus for kids and milestone parties.",
-    image: "/categories/birthday.jpg",
-    icon: Cake,
-  },
-  {
-    value: "Outdoor Event",
-    title: "Outdoor Event",
-    description: "Garden setups and live BBQ spreads under the open sky.",
-    image: "/categories/outdoor.jpg",
-    icon: Flame,
-  },
-  {
-    value: "Family Gathering",
-    title: "Family Gathering",
-    description: "Warm homestyle dishes for reunions and intimate dinners.",
-    image: "/categories/family.jpg",
-    icon: Users,
-  },
-] as const;
+interface CategoryItem {
+  _id: string;
+  name: string;
+  description: string;
+  image: string;
+  icon?: string;
+}
+
+const iconMap: Record<string, LucideIcon> = {
+  "heart-handshake": HeartHandshake,
+  briefcase: Briefcase,
+  cake: Cake,
+  flame: Flame,
+  users: Users,
+  utensils: Utensils,
+};
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL;
 
 export default function PopularCategories() {
   const reduce = useReducedMotion();
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/categories`, {
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error("Failed to fetch categories");
+
+        const json = await res.json();
+        const list: CategoryItem[] = Array.isArray(json?.data) ? json.data : [];
+
+        if (active) {
+          setCategories(list.slice(0, 5));
+        }
+      } catch {
+        if (active) {
+          setCategories([]);
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchCategories();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className="bg-[#EFE8DB] py-16">
@@ -69,64 +89,93 @@ export default function PopularCategories() {
           </h2>
         </motion.div>
 
-        {/* 5 Category Cards */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {categories.map(
-            ({ value, title, description, image, icon: Icon }, index) => (
-              <motion.div
-                key={value}
-                initial={{ opacity: 0, y: reduce ? 0 : 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: reduce ? 0 : 0.55,
-                  delay: reduce ? 0 : index * 0.08,
-                  ease: "easeOut",
-                }}
-                className="h-full"
+        {/* Loading Skeleton */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex h-full animate-pulse flex-col overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7]"
               >
-                <Link
-                  href={`/packages?category=${encodeURIComponent(value)}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] text-center shadow-[0_8px_28px_rgba(48,40,33,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D5C3AC] hover:shadow-[0_14px_34px_rgba(48,40,33,0.08)]"
-                >
-                  {/* Image */}
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F5EBDD]">
-                    <Image
-                      src={image}
-                      alt={title}
-                      fill
-                      sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
+                <div className="aspect-[16/9] w-full bg-[#E9DFD1]" />
+                <div className="mx-auto -mt-6 h-12 w-12 rounded-full border-4 border-[#FFFCF7] bg-[#D5C3AC]" />
+                <div className="flex flex-1 flex-col items-center px-4 pb-6 pt-4">
+                  <div className="h-4 w-28 rounded bg-[#E9DFD1]" />
+                  <div className="mt-3 h-3 w-full rounded bg-[#EFE8DB]" />
+                  <div className="mt-1.5 h-3 w-4/5 rounded bg-[#EFE8DB]" />
+                  <div className="mt-6 h-3 w-16 rounded bg-[#E9DFD1]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : categories.length === 0 ? (
+          <p className="text-center text-sm text-[#6F655B]">
+            No categories available right now.
+          </p>
+        ) : (
+          /* First 5 Category Cards */
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {categories.map(
+              ({ _id, name, description, image, icon }, index) => {
+                const Icon = (icon && iconMap[icon]) || Utensils;
 
-                  {/* Overlapping Icon */}
-                  <div className="relative z-10 mx-auto -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-4 border-[#FFFCF7] bg-[#B77945] text-white shadow-sm transition-colors duration-300 group-hover:bg-[#98663A]">
-                    <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-                  </div>
+                return (
+                  <motion.div
+                    key={_id}
+                    initial={{ opacity: 0, y: reduce ? 0 : 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: reduce ? 0 : 0.55,
+                      delay: reduce ? 0 : index * 0.08,
+                      ease: "easeOut",
+                    }}
+                    className="h-full"
+                  >
+                    <Link
+                      href={`/packages?category=${encodeURIComponent(name)}`}
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] text-center shadow-[0_8px_28px_rgba(48,40,33,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D5C3AC] hover:shadow-[0_14px_34px_rgba(48,40,33,0.08)]"
+                    >
+                      {/* Image */}
+                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F5EBDD]">
+                        <Image
+                          src={image}
+                          alt={name}
+                          fill
+                          sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </div>
 
-                  {/* Content */}
-                  <div className="flex flex-1 flex-col px-4 pb-6 pt-3">
-                    <h3 className="font-serif text-[17px] font-bold text-[#302821]">
-                      {title}
-                    </h3>
-                    <p className="mt-2 text-[13px] leading-5 text-[#6F655B]">
-                      {description}
-                    </p>
+                      {/* Overlapping Icon */}
+                      <div className="relative z-10 mx-auto -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-4 border-[#FFFCF7] bg-[#B77945] text-white shadow-sm transition-colors duration-300 group-hover:bg-[#98663A]">
+                        <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+                      </div>
 
-                    <span className="mt-auto inline-flex items-center justify-center gap-1.5 pt-5 text-xs font-semibold uppercase tracking-wider text-[#B77945] transition-colors group-hover:text-[#302821]">
-                      Explore
-                      <ArrowRight
-                        size={13}
-                        className="transition-transform duration-200 group-hover:translate-x-1"
-                      />
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
-            ),
-          )}
-        </div>
+                      {/* Content */}
+                      <div className="flex flex-1 flex-col px-4 pb-6 pt-3">
+                        <h3 className="font-serif text-[17px] font-bold text-[#302821]">
+                          {name}
+                        </h3>
+                        <p className="mt-2 text-[13px] leading-5 text-[#6F655B]">
+                          {description}
+                        </p>
+
+                        <span className="mt-auto inline-flex items-center justify-center gap-1.5 pt-5 text-xs font-semibold uppercase tracking-wider text-[#B77945] transition-colors group-hover:text-[#302821]">
+                          Explore
+                          <ArrowRight
+                            size={13}
+                            className="transition-transform duration-200 group-hover:translate-x-1"
+                          />
+                        </span>
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              },
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
