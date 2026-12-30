@@ -1,0 +1,116 @@
+// transaction.controller.ts
+import type { Request, Response } from "express";
+import { transactionService } from "./transaction.service.js";
+
+function getErrorMeta(err: unknown) {
+  const statusCode =
+    typeof err === "object" &&
+    err !== null &&
+    "statusCode" in err &&
+    typeof (err as { statusCode?: unknown }).statusCode === "number"
+      ? (err as { statusCode: number }).statusCode
+      : 500;
+  const message =
+    err instanceof Error ? err.message : "Unexpected transaction error.";
+  return { statusCode, message };
+}
+
+const createCheckout = async (req: Request, res: Response) => {
+  try {
+    const bookingId = String(req.body?.bookingId ?? "").trim();
+    const customerId = String(req.body?.customerId ?? "").trim();
+
+    if (!bookingId || !customerId) {
+      return res.status(400).json({
+        success: false,
+        message: "bookingId and customerId are required.",
+      });
+    }
+
+    const data = await transactionService.createCheckoutSession(
+      bookingId,
+      customerId,
+    );
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
+const verifySession = async (req: Request, res: Response) => {
+  try {
+    const sessionId = String(req.body?.sessionId ?? "").trim();
+    const data = await transactionService.verifyCheckoutSession(sessionId);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
+const handleWebhook = async (req: Request, res: Response) => {
+  try {
+    const signature = req.headers["stripe-signature"];
+    if (typeof signature !== "string" || !Buffer.isBuffer(req.body)) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing Stripe signature or raw request body.",
+      });
+    }
+
+    const data = await transactionService.handleStripeWebhook(
+      req.body,
+      signature,
+    );
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
+const getCustomerTransactions = async (req: Request, res: Response) => {
+  try {
+    const data = await transactionService.getCustomerTransactions(
+      String(req.params.customerId),
+    );
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
+const getManagerTransactions = async (req: Request, res: Response) => {
+  try {
+    const data = await transactionService.getManagerTransactions(
+      String(req.params.managerId),
+    );
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
+const getAdminTransactions = async (req: Request, res: Response) => {
+  try {
+    const status =
+      typeof req.query.status === "string" ? req.query.status : undefined;
+    const data = await transactionService.getAdminTransactions(status);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
+export const transactionController = {
+  createCheckout,
+  verifySession,
+  handleWebhook,
+  getCustomerTransactions,
+  getManagerTransactions,
+  getAdminTransactions,
+};

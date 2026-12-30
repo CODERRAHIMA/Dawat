@@ -3,6 +3,7 @@ import {Request, Response} from "express";
 import cors from "cors";
 import routes from './routes/index.js';
 import globalErrorHandler from './middlewares/error.middleware.js';
+import { transactionController } from "./modules/transaction/transaction.controller.js";
 
 const app: Application = express();
 app.use(
@@ -11,6 +12,13 @@ app.use(
     credentials: true,
   }),
 );
+
+app.post(
+  "/api/v1/transactions/webhook",
+  express.raw({ type: "application/json" }),
+  transactionController.handleWebhook
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
