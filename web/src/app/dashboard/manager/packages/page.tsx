@@ -26,10 +26,10 @@ import {
 } from "@/components/ui/table";
 
 import PackageStats from "@/components/dashboard/PackageStats";
-import AddPackageDialog from "@/components/dashboard/manager/AddPackageDialog";
-import ManagerPackageCard from "@/components/dashboard/manager/ManagerPackageCard";
-import EditPackageDialog from "@/components/dashboard/manager/EditPackageDialog";
-import DeletePackageDialog from "@/components/dashboard/manager/DeletePackageDialog";
+import AddPackageDialog from "@/components/dashboard/manager/packages/AddPackageDialog";
+import ManagerPackageCard from "@/components/dashboard/manager/packages/ManagerPackageCard";
+import EditPackageDialog from "@/components/dashboard/manager/packages/EditPackageDialog";
+import DeletePackageDialog from "@/components/dashboard/manager/packages/DeletePackageDialog";
 
 type TabType = "all" | "published" | "draft" | "unavailable";
 
