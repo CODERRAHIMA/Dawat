@@ -2,10 +2,6 @@ import { Request, Response } from "express";
 import { isValidObjectId } from "mongoose";
 import { CategoryService } from "./category.service.js";
 
-type CategoryParams = {
-  id: string;
-};
-
 const getAllCategories = async (_req: Request, res: Response) => {
   try {
     const result = await CategoryService.getAllCategories();
@@ -42,10 +38,7 @@ const createCategory = async (req: Request, res: Response) => {
   }
 };
 
-const updateCategory = async (
-  req: Request<CategoryParams>,
-  res: Response,
-) => {
+const updateCategory = async (req: Request, res: Response) => {
   try {
     const id = req.params.id;
 
@@ -56,7 +49,7 @@ const updateCategory = async (
       });
     }
 
-    const result = await CategoryService.updateCategory(id , req.body);
+    const result = await CategoryService.updateCategory(id as string , req.body);
     if (!result) {
       return res.status(404).json({ success: false, message: "Category not found" });
     }
@@ -72,10 +65,7 @@ const updateCategory = async (
   }
 };
 
-const deleteCategory = async (
-  req: Request<CategoryParams>,
-  res: Response,
-) => {
+const deleteCategory = async (req: Request, res: Response) => {
   try {
     const id = req.params.id;
 
@@ -86,7 +76,7 @@ const deleteCategory = async (
       });
     }
 
-    const result = await CategoryService.deleteCategory(id);
+    const result = await CategoryService.deleteCategory(id as string);
     if (!result) {
       return res.status(404).json({ success: false, message: "Category not found" });
     }
