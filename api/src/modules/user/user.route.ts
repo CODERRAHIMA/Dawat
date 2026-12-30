@@ -91,10 +91,55 @@ router.patch("/:id/role", async (req: Request, res: Response) => {
   }
 });
 
+router.get("/:id/profile", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const db = mongoose.connection.db;
+    if (!db) {
+      return res.status(500).json({
+        success: false,
+        message: "Database connection is not ready.",
+      });
+    }
+
+    const filter = mongoose.Types.ObjectId.isValid(id as string)
+      ? { _id: new mongoose.Types.ObjectId(id as string) }
+      : ({ _id: id } as Record<string, unknown>);
+
+    const user = await db.collection("user").findOne(filter, {
+      projection: {
+        name: 1,
+        email: 1,
+        image: 1,
+        phone: 1,
+        address: 1,
+        role: 1,
+        createdAt: 1,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    res.status(200).json({ success: true, data: user });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Failed to load profile.",
+    });
+  }
+});
+
 router.patch("/:id/profile", async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const name = String(req.body?.name ?? "").trim();
+    const phone = String(req.body?.phone ?? "").trim();
+    const address = String(req.body?.address ?? "").trim();
     const rawImage = req.body?.image;
     const image =
       typeof rawImage === "string" && rawImage.trim()
@@ -122,10 +167,26 @@ router.patch("/:id/profile", async (req: Request, res: Response) => {
 
     const result = await db.collection("user").findOneAndUpdate(
       filter,
-      { $set: { name, image, updatedAt: new Date() } },
+      {
+        $set: {
+          name,
+          image,
+          phone,
+          address,
+          updatedAt: new Date(),
+        },
+      },
       {
         returnDocument: "after",
-        projection: { name: 1, email: 1, image: 1, role: 1 },
+        projection: {
+          name: 1,
+          email: 1,
+          image: 1,
+          phone: 1,
+          address: 1,
+          role: 1,
+          createdAt: 1,
+        },
       }
     );
 
@@ -140,10 +201,9 @@ router.patch("/:id/profile", async (req: Request, res: Response) => {
   } catch {
     res.status(500).json({
       success: false,
-      message: "Failed to update personal info.",
+      message: "Failed to update profile.",
     });
   }
 });
-
 
 export const UserRoutes = router;
