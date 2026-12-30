@@ -390,7 +390,7 @@ export default function CustomerBookingsPage() {
                         className="border-[#D5C3AC] text-[#302821] hover:bg-[#EFE8DB]"
                       >
                         <Eye className="h-4 w-4" />
-                        View Details
+                        View Booking Details
                       </Button>
 
                       {booking.status === "PENDING" && (

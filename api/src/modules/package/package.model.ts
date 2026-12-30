@@ -60,13 +60,7 @@ const packageSchema = new Schema(
     category: {
       type: String,
       required: true,
-      enum: [
-        "Wedding",
-        "Corporate Event",
-        "Birthday Party",
-        "Outdoor Event",
-        "Family Gathering",
-      ],
+      trim: true,
     },
 
     pricePerPerson: {
@@ -125,6 +119,7 @@ const packageSchema = new Schema(
 packageSchema.index({ status: 1, isActive: 1, category: 1, pricePerPerson: 1 });
 
 // Prevent model recompilation during development
-const Package = mongoose.models.Package || mongoose.model("Package", packageSchema);
+const Package =
+  mongoose.models.Package || mongoose.model("Package", packageSchema);
 
 export default Package;

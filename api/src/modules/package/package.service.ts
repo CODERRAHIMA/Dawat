@@ -1,6 +1,8 @@
-import { SortOrder } from "mongoose";
+import mongoose, { SortOrder } from "mongoose";
 import Package from "./package.model.js";
 import Business from "../business/business.model.js";
+import Booking from "../booking/booking.model.js";
+import { Category } from "../category/category.model.js";
 
 export type PackageQuery = {
   q?: string;
@@ -41,6 +43,23 @@ export type UpdatePackageInput = Partial<Omit<CreatePackageInput, "email">> & {
 
 const escapeRegex = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const resolveValidCategory = async (input: string) => {
+  const found = await Category.findOne({
+    name: { $regex: `^${escapeRegex(input.trim())}$`, $options: "i" },
+  })
+    .select("name")
+    .lean<{ name: string }>();
+
+  if (!found) {
+    throw Object.assign(
+      new Error("Selected catering category does not exist."),
+      { statusCode: 400 },
+    );
+  }
+
+  return found.name;
+};
 
 // Get all published packages for public view
 const getAllPackages = async (query: PackageQuery = {}) => {
@@ -144,9 +163,11 @@ const createPackage = async (payload: CreatePackageInput) => {
   if (!name || !description || !category) {
     throw Object.assign(
       new Error("Package name, description, and category are required."),
-      { statusCode: 400 }
+      { statusCode: 400 },
     );
   }
+
+  const validCategory = await resolveValidCategory(category);
 
   const pricePerPerson = Number(payload.pricePerPerson);
   const minGuests = Number(payload.minGuests);
@@ -156,17 +177,15 @@ const createPackage = async (payload: CreatePackageInput) => {
       : Number(payload.maxGuests);
 
   if (!Number.isFinite(pricePerPerson) || pricePerPerson <= 0) {
-    throw Object.assign(
-      new Error("Price per person must be greater than 0."),
-      { statusCode: 400 }
-    );
+    throw Object.assign(new Error("Price per person must be greater than 0."), {
+      statusCode: 400,
+    });
   }
 
   if (!Number.isFinite(minGuests) || minGuests < 1) {
-    throw Object.assign(
-      new Error("Minimum guest count must be at least 1."),
-      { statusCode: 400 }
-    );
+    throw Object.assign(new Error("Minimum guest count must be at least 1."), {
+      statusCode: 400,
+    });
   }
 
   if (
@@ -175,7 +194,7 @@ const createPackage = async (payload: CreatePackageInput) => {
   ) {
     throw Object.assign(
       new Error("Maximum guests cannot be less than minimum guests."),
-      { statusCode: 400 }
+      { statusCode: 400 },
     );
   }
 
@@ -184,10 +203,9 @@ const createPackage = async (payload: CreatePackageInput) => {
     : [];
 
   if (images.length === 0) {
-    throw Object.assign(
-      new Error("At least one package image is required."),
-      { statusCode: 400 }
-    );
+    throw Object.assign(new Error("At least one package image is required."), {
+      statusCode: 400,
+    });
   }
 
   const menuItems = Array.isArray(payload.menuItems)
@@ -207,7 +225,7 @@ const createPackage = async (payload: CreatePackageInput) => {
   ) {
     throw Object.assign(
       new Error("Each menu item must include a name and short description."),
-      { statusCode: 400 }
+      { statusCode: 400 },
     );
   }
 
@@ -220,7 +238,7 @@ const createPackage = async (payload: CreatePackageInput) => {
   if (!business) {
     throw Object.assign(
       new Error("No catering business found for this manager email."),
-      { statusCode: 404 }
+      { statusCode: 404 },
     );
   }
 
@@ -230,7 +248,7 @@ const createPackage = async (payload: CreatePackageInput) => {
     shortDescription:
       payload.shortDescription?.trim() || description.slice(0, 140),
     description,
-    category,
+    category: validCategory,
     pricePerPerson,
     minGuests,
     maxGuests,
@@ -290,6 +308,11 @@ const updatePackage = async (id: string, payload: UpdatePackageInput) => {
     );
   }
 
+  const validCategory =
+    payload.category !== undefined
+      ? await resolveValidCategory(category)
+      : existing.category;
+
   const pricePerPerson =
     payload.pricePerPerson !== undefined
       ? Number(payload.pricePerPerson)
@@ -306,17 +329,15 @@ const updatePackage = async (id: string, payload: UpdatePackageInput) => {
         : Number(payload.maxGuests);
 
   if (!Number.isFinite(pricePerPerson) || pricePerPerson <= 0) {
-    throw Object.assign(
-      new Error("Price per person must be greater than 0."),
-      { statusCode: 400 },
-    );
+    throw Object.assign(new Error("Price per person must be greater than 0."), {
+      statusCode: 400,
+    });
   }
 
   if (!Number.isFinite(minGuests) || minGuests < 1) {
-    throw Object.assign(
-      new Error("Minimum guest count must be at least 1."),
-      { statusCode: 400 },
-    );
+    throw Object.assign(new Error("Minimum guest count must be at least 1."), {
+      statusCode: 400,
+    });
   }
 
   if (
@@ -337,10 +358,9 @@ const updatePackage = async (id: string, payload: UpdatePackageInput) => {
       : existing.images;
 
   if (images.length === 0) {
-    throw Object.assign(
-      new Error("At least one package image is required."),
-      { statusCode: 400 },
-    );
+    throw Object.assign(new Error("At least one package image is required."), {
+      statusCode: 400,
+    });
   }
 
   const menuItems =
@@ -380,7 +400,7 @@ const updatePackage = async (id: string, payload: UpdatePackageInput) => {
       ? payload.shortDescription.trim() || description.slice(0, 140)
       : existing.shortDescription;
   existing.description = description;
-  existing.category = category;
+  existing.category = validCategory;
   existing.pricePerPerson = pricePerPerson;
   existing.minGuests = minGuests;
   existing.maxGuests = maxGuests;
@@ -425,6 +445,97 @@ const deletePackage = async (id: string, email: string) => {
   return deleted;
 };
 
+// Admin: get all packages across every manager (published, hidden, and draft)
+const getAdminAllPackages = async () => {
+  return await Package.find({})
+    .populate("businessId", "businessName email logo address")
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
+// Admin: update package visibility (isActive) and/or publish status (DRAFT | PUBLISHED)
+const updatePackageVisibility = async (
+  id: string,
+  payload: { isActive?: boolean; status?: "DRAFT" | "PUBLISHED" }
+) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw Object.assign(new Error("Invalid package ID."), {
+      statusCode: 400,
+    });
+  }
+
+  const updateFields: Record<string, unknown> = {};
+
+  if (payload.isActive !== undefined) {
+    if (typeof payload.isActive !== "boolean") {
+      throw Object.assign(new Error("isActive must be a boolean."), {
+        statusCode: 400,
+      });
+    }
+    updateFields.isActive = payload.isActive;
+  }
+
+  if (payload.status !== undefined) {
+    if (payload.status !== "DRAFT" && payload.status !== "PUBLISHED") {
+      throw Object.assign(
+        new Error("status must be DRAFT or PUBLISHED."),
+        { statusCode: 400 }
+      );
+    }
+    updateFields.status = payload.status;
+  }
+
+  if (Object.keys(updateFields).length === 0) {
+    throw Object.assign(
+      new Error("Provide isActive or status to update."),
+      { statusCode: 400 }
+    );
+  }
+
+  const updated = await Package.findByIdAndUpdate(
+    id,
+    { $set: updateFields },
+    { new: true }
+  ).lean();
+
+  if (!updated) {
+    throw Object.assign(new Error("Package not found."), {
+      statusCode: 404,
+    });
+  }
+
+  return updated;
+};
+
+
+// Admin: delete package only if no booking references it
+const deletePackageByAdmin = async (id: string) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw Object.assign(new Error("Invalid package ID."), {
+      statusCode: 400,
+    });
+  }
+
+  const linkedBookings = await Booking.countDocuments({ packageId: id });
+  if (linkedBookings > 0) {
+    throw Object.assign(
+      new Error(
+        "Cannot delete a package that has existing bookings. Hide it instead.",
+      ),
+      { statusCode: 400 },
+    );
+  }
+
+  const deleted = await Package.findByIdAndDelete(id).lean();
+  if (!deleted) {
+    throw Object.assign(new Error("Package not found."), {
+      statusCode: 404,
+    });
+  }
+
+  return deleted;
+};
+
 export const packageService = {
   getAllPackages,
   getPackageById,
@@ -432,5 +543,7 @@ export const packageService = {
   createPackage,
   updatePackage,
   deletePackage,
+  getAdminAllPackages,
+  updatePackageVisibility,
+  deletePackageByAdmin,
 };
-

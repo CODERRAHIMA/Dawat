@@ -1,14 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { packageService, type PackageQuery } from "./package.service.js";
 
-const PACKAGE_CATEGORIES = [
-  "Wedding",
-  "Corporate Event",
-  "Birthday Party",
-  "Outdoor Event",
-  "Family Gathering",
-] as const;
-
 const SORTS = ["default", "price-asc", "price-desc"] as const;
 
 const asString = (value: unknown) =>
@@ -56,15 +48,14 @@ const getAllPackages = async (
     const rawMax = asPrice(req.query.maxPrice);
 
     const [minPrice, maxPrice] =
-      rawMin !== undefined &&
-      rawMax !== undefined &&
-      rawMin > rawMax
+      rawMin !== undefined && rawMax !== undefined && rawMin > rawMax
         ? [rawMax, rawMin]
         : [rawMin, rawMax];
 
+    const rawCategory = asString(req.query.category);
     const query: PackageQuery = {
       q: asString(req.query.q)?.slice(0, 80) || undefined,
-      category: pickFrom(PACKAGE_CATEGORIES, req.query.category),
+      category: rawCategory && rawCategory !== "all" ? rawCategory : undefined,
       minPrice,
       maxPrice,
       sort: pickFrom(SORTS, req.query.sort) ?? "default",
@@ -150,8 +141,7 @@ const createPackage = async (
   next: NextFunction,
 ) => {
   try {
-    const category = pickFrom(PACKAGE_CATEGORIES, req.body?.category);
-
+    const category = asString(req.body?.category);
     if (!category) {
       res.status(400).json({
         success: false,
@@ -176,7 +166,11 @@ const createPackage = async (
         (error as Error & { statusCode?: number }).statusCode,
       );
 
-      if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 600) {
+      if (
+        Number.isInteger(statusCode) &&
+        statusCode >= 400 &&
+        statusCode < 600
+      ) {
         res.status(statusCode).json({
           success: false,
           message: error.message,
@@ -198,16 +192,12 @@ const updatePackage = async (
   try {
     const { id } = req.params;
 
-    if (req.body?.category !== undefined) {
-      const validCategory = pickFrom(PACKAGE_CATEGORIES, req.body.category);
-
-      if (!validCategory) {
-        res.status(400).json({
-          success: false,
-          message: "Valid catering category is required",
-        });
-        return;
-      }
+    if (req.body?.category !== undefined && !asString(req.body.category)) {
+      res.status(400).json({
+        success: false,
+        message: "Valid catering category is required",
+      });
+      return;
     }
 
     const data = await packageService.updatePackage(id as string, req.body);
@@ -223,7 +213,11 @@ const updatePackage = async (
         (error as Error & { statusCode?: number }).statusCode,
       );
 
-      if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 600) {
+      if (
+        Number.isInteger(statusCode) &&
+        statusCode >= 400 &&
+        statusCode < 600
+      ) {
         res.status(statusCode).json({
           success: false,
           message: error.message,
@@ -267,7 +261,109 @@ const deletePackage = async (
         (error as Error & { statusCode?: number }).statusCode,
       );
 
-      if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 600) {
+      if (
+        Number.isInteger(statusCode) &&
+        statusCode >= 400 &&
+        statusCode < 600
+      ) {
+        res.status(statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+    }
+
+    next(error);
+  }
+};
+
+// Admin: get all packages (published, hidden, and draft)
+const getAdminAllPackages = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const data = await packageService.getAdminAllPackages();
+
+    res.status(200).json({
+      success: true,
+      message: "All packages fetched successfully",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Admin: toggle package visibility (isActive)
+const updatePackageVisibility = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const data = await packageService.updatePackageVisibility(
+      id as string,
+      req.body ?? {},
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Package visibility updated successfully",
+      data,
+    });
+  } catch (error) {
+    if (error instanceof Error && "statusCode" in error) {
+      const statusCode = Number(
+        (error as Error & { statusCode?: number }).statusCode,
+      );
+
+      if (
+        Number.isInteger(statusCode) &&
+        statusCode >= 400 &&
+        statusCode < 600
+      ) {
+        res.status(statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+    }
+
+    next(error);
+  }
+};
+
+// Admin: delete package if no booking references it
+const deletePackageByAdmin = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const data = await packageService.deletePackageByAdmin(id as string);
+
+    res.status(200).json({
+      success: true,
+      message: "Package removed successfully",
+      data,
+    });
+  } catch (error) {
+    if (error instanceof Error && "statusCode" in error) {
+      const statusCode = Number(
+        (error as Error & { statusCode?: number }).statusCode,
+      );
+
+      if (
+        Number.isInteger(statusCode) &&
+        statusCode >= 400 &&
+        statusCode < 600
+      ) {
         res.status(statusCode).json({
           success: false,
           message: error.message,
@@ -287,4 +383,7 @@ export const packageController = {
   createPackage,
   updatePackage,
   deletePackage,
+  getAdminAllPackages,
+  updatePackageVisibility,
+  deletePackageByAdmin,
 };
