@@ -189,9 +189,102 @@ const createPackage = async (
   }
 };
 
+// Update an existing catering package
+const updatePackage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+
+    if (req.body?.category !== undefined) {
+      const validCategory = pickFrom(PACKAGE_CATEGORIES, req.body.category);
+
+      if (!validCategory) {
+        res.status(400).json({
+          success: false,
+          message: "Valid catering category is required",
+        });
+        return;
+      }
+    }
+
+    const data = await packageService.updatePackage(id as string, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: "Package updated successfully",
+      data,
+    });
+  } catch (error) {
+    if (error instanceof Error && "statusCode" in error) {
+      const statusCode = Number(
+        (error as Error & { statusCode?: number }).statusCode,
+      );
+
+      if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 600) {
+        res.status(statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+    }
+
+    next(error);
+  }
+};
+
+// Delete a catering package
+const deletePackage = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+    const email = asString(req.query.email) ?? asString(req.body?.email);
+
+    if (!email) {
+      res.status(400).json({
+        success: false,
+        message: "Manager email is required",
+      });
+      return;
+    }
+
+    const data = await packageService.deletePackage(id as string, email);
+
+    res.status(200).json({
+      success: true,
+      message: "Package deleted successfully",
+      data,
+    });
+  } catch (error) {
+    if (error instanceof Error && "statusCode" in error) {
+      const statusCode = Number(
+        (error as Error & { statusCode?: number }).statusCode,
+      );
+
+      if (Number.isInteger(statusCode) && statusCode >= 400 && statusCode < 600) {
+        res.status(statusCode).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+    }
+
+    next(error);
+  }
+};
+
 export const packageController = {
   getAllPackages,
   getMyPackages,
   getPackageById,
   createPackage,
+  updatePackage,
+  deletePackage,
 };
