@@ -4,6 +4,7 @@ import imageRoutes from "../modules/image/image.route.js";
 import { CategoryRoutes } from "../modules/category/category.route.js";
 import { BusinessRoutes } from "../modules/business/business.route.js";
 import { UserRoutes } from "../modules/user/user.route.js";
+import { BookingRoutes } from "../modules/booking/booking.route.js";
 
 const router = Router();
 
@@ -12,5 +13,6 @@ router.use("/packages", packageRoutes);
 router.use("/upload", imageRoutes);
 router.use("/categories", CategoryRoutes);
 router.use("/businesses", BusinessRoutes);
+router.use("/bookings", BookingRoutes);
 
 export default router;

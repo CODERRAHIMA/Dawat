@@ -4,8 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  CheckCircle2,
   Eye,
+  EyeOff,
+  FileEdit,
   ImageOff,
+  Package,
   PackageOpen,
   Pencil,
   Plus,
@@ -25,11 +29,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import PackageStats from "@/components/dashboard/PackageStats";
 import AddPackageDialog from "@/components/dashboard/manager/packages/AddPackageDialog";
 import ManagerPackageCard from "@/components/dashboard/manager/packages/ManagerPackageCard";
 import EditPackageDialog from "@/components/dashboard/manager/packages/EditPackageDialog";
 import DeletePackageDialog from "@/components/dashboard/manager/packages/DeletePackageDialog";
+import PackageStats, {
+  type StatCardItem,
+} from "@/components/dashboard/PackageStats";
+
 
 type TabType = "all" | "published" | "draft" | "unavailable";
 
@@ -135,6 +142,49 @@ export default function ManagerPackages() {
     });
   }, [packages, activeTab]);
 
+    const packageStats: StatCardItem[] = useMemo(() => {
+    const list = packages ?? [];
+
+    return [
+      {
+        title: "Total Packages",
+        value: list.length,
+        description: "All your catering packages",
+        icon: Package,
+        iconBg: "bg-[#F5EBDD]",
+        iconColor: "text-[#A66B37]",
+      },
+      {
+        title: "Published",
+        value: list.filter(
+          (pkg) => pkg.status === "PUBLISHED" && pkg.isActive !== false
+        ).length,
+        description: "Currently available packages",
+        icon: CheckCircle2,
+        iconBg: "bg-[#E8F0E5]",
+        iconColor: "text-[#557A48]",
+      },
+      {
+        title: "Draft",
+        value: list.filter((pkg) => pkg.status === "DRAFT").length,
+        description: "Waiting to be published",
+        icon: FileEdit,
+        iconBg: "bg-[#FDF0DD]",
+        iconColor: "text-[#B77945]",
+      },
+      {
+        title: "Unavailable",
+        value: list.filter(
+          (pkg) => pkg.status === "PUBLISHED" && pkg.isActive === false
+        ).length,
+        description: "Currently hidden packages",
+        icon: EyeOff,
+        iconBg: "bg-[#EEEAE5]",
+        iconColor: "text-[#81776D]",
+      },
+    ];
+  }, [packages]);
+
   return (
     <div className="min-w-0 space-y-4 sm:space-y-6">
       {/* Header */}
@@ -159,7 +209,7 @@ export default function ManagerPackages() {
       </div>
 
       {/* Statistics */}
-      <PackageStats packages={packages ?? []} />
+      <PackageStats items={packageStats} ariaLabel="Package statistics" />
 
       {/* Table Container */}
       <div className="min-w-0 overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] shadow-[0_8px_30px_rgba(48,40,33,0.04)]">
