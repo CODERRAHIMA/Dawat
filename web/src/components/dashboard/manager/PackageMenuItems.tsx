@@ -11,10 +11,7 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  foodCategoryOptions,
-  type MenuItem,
-} from "@/lib/package-options";
+import { foodCategoryOptions, type MenuItem } from "@/lib/package-options";
 import { uploadImageToImgBB } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,7 +63,7 @@ export default function PackageMenuItems({
       }));
     } catch (err) {
       setUploadError(
-        err instanceof Error ? err.message : "Failed to upload item image."
+        err instanceof Error ? err.message : "Failed to upload item image.",
       );
     } finally {
       setUploadingImage(false);
@@ -241,9 +238,7 @@ export default function PackageMenuItems({
             className="h-9 gap-1.5 rounded-xl bg-[#302821] px-4 text-xs font-semibold text-white hover:bg-[#44382E]"
           >
             <Plus size={14} />
-            {editingMenuIndex !== null
-              ? "Update Menu Item"
-              : "Add Menu Item"}
+            {editingMenuIndex !== null ? "Update Menu Item" : "Add Menu Item"}
           </Button>
 
           {editingMenuIndex !== null && (
@@ -264,13 +259,13 @@ export default function PackageMenuItems({
       </div>
 
       {menuItems.length > 0 && (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-2.5">
           {menuItems.map((item, index) => (
             <div
               key={`${item.name}-${index}`}
-              className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#E9DFD1] bg-white p-3"
+              className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#E9DFD1] bg-white p-3"
             >
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 {item.image ? (
                   <img
                     src={item.image}
@@ -283,17 +278,17 @@ export default function PackageMenuItems({
                   </div>
                 )}
 
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate text-sm font-semibold text-[#302821]">
                       {item.name}
                     </p>
-                    <span className="rounded-full bg-[#F5EBDD] px-2.5 py-0.5 text-[11px] font-medium text-[#98663A]">
+                    <span className="shrink-0 rounded-full bg-[#F5EBDD] px-2.5 py-0.5 text-[11px] font-medium text-[#98663A]">
                       {item.category}
                     </span>
                   </div>
 
-                  <p className="mt-0.5 truncate text-xs text-[#6F655B]">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-[#6F655B]">
                     {item.description}
                   </p>
                 </div>

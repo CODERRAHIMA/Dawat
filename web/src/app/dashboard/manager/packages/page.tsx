@@ -7,7 +7,9 @@ import {
   Eye,
   ImageOff,
   PackageOpen,
+  Pencil,
   Plus,
+  Trash2,
   TriangleAlert,
 } from "lucide-react";
 
@@ -26,6 +28,8 @@ import {
 import PackageStats from "@/components/dashboard/PackageStats";
 import AddPackageDialog from "@/components/dashboard/manager/AddPackageDialog";
 import ManagerPackageCard from "@/components/dashboard/manager/ManagerPackageCard";
+import EditPackageDialog from "@/components/dashboard/manager/EditPackageDialog";
+import DeletePackageDialog from "@/components/dashboard/manager/DeletePackageDialog";
 
 type TabType = "all" | "published" | "draft" | "unavailable";
 
@@ -64,6 +68,9 @@ export default function ManagerPackages() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingPkg, setEditingPkg] = useState<ManagerPackage | null>(null);
+  const [deletingPkg, setDeletingPkg] = useState<ManagerPackage | null>(null);
+
   const { data: session, isPending } = useSession();
   const email = session?.user.email;
   const missingEmailError =
@@ -77,9 +84,7 @@ export default function ManagerPackages() {
       setError(null);
       setPackages(await fetchPackages(email));
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong."
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     }
   }, [email]);
 
@@ -97,7 +102,7 @@ export default function ManagerPackages() {
       .catch((err: unknown) => {
         if (!cancelled) {
           setError(
-            err instanceof Error ? err.message : "Something went wrong."
+            err instanceof Error ? err.message : "Something went wrong.",
           );
         }
       });
@@ -111,9 +116,8 @@ export default function ManagerPackages() {
     if (!packages) return [];
 
     return packages.filter((pkg) => {
-      const isActive = (
-        pkg as ManagerPackage & { isActive?: boolean }
-      ).isActive;
+      const isActive = (pkg as ManagerPackage & { isActive?: boolean })
+        .isActive;
 
       switch (activeTab) {
         case "published":
@@ -212,130 +216,161 @@ export default function ManagerPackages() {
         )}
 
         {/* Empty */}
-        {!displayError && packages !== null && filteredPackages.length === 0 && (
-          <div className="flex flex-col items-center px-6 py-16 text-center">
-            <PackageOpen size={36} className="text-[#B77945]" />
+        {!displayError &&
+          packages !== null &&
+          filteredPackages.length === 0 && (
+            <div className="flex flex-col items-center px-6 py-16 text-center">
+              <PackageOpen size={36} className="text-[#B77945]" />
 
-            <h3 className="mt-3 font-serif text-lg font-bold text-[#302821]">
-              No packages found
-            </h3>
+              <h3 className="mt-3 font-serif text-lg font-bold text-[#302821]">
+                No packages found
+              </h3>
 
-            <p className="mt-1 text-sm text-[#6F655B]">
-              There are no packages in this category yet.
-            </p>
-          </div>
-        )}
+              <p className="mt-1 text-sm text-[#6F655B]">
+                There are no packages in this category yet.
+              </p>
+            </div>
+          )}
 
         {/* Table */}
         {!displayError && filteredPackages.length > 0 && (
           <>
-          <div className="grid gap-3 p-3 md:hidden">
-            {filteredPackages.map((pkg) => (
-              <article
-                key={pkg._id}
-                className="min-w-0 rounded-xl border border-[#E9DFD1] bg-white p-3"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#F5EBDD]">
-                    {pkg.images?.[0] ? (
-                      <Image
-                        src={pkg.images[0]}
-                        alt={pkg.name}
-                        fill
-                        unoptimized
-                        sizes="56px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <ImageOff
-                        size={18}
-                        className="absolute inset-0 m-auto text-[#B77945]"
-                      />
-                    )}
+            <div className="grid gap-3 p-3 md:hidden">
+              {filteredPackages.map((pkg) => (
+                <article
+                  key={pkg._id}
+                  className="min-w-0 rounded-xl border border-[#E9DFD1] bg-white p-3"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#F5EBDD]">
+                      {pkg.images?.[0] ? (
+                        <Image
+                          src={pkg.images[0]}
+                          alt={pkg.name}
+                          fill
+                          unoptimized
+                          sizes="56px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <ImageOff
+                          size={18}
+                          className="absolute inset-0 m-auto text-[#B77945]"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-[#302821]">
+                        {pkg.name}
+                      </p>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-[#81776D]">
+                        {pkg.shortDescription}
+                      </p>
+                      <p className="mt-1 text-xs text-[#6F655B]">
+                        {pkg.category}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-[#302821]">
-                      {pkg.name}
-                    </p>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-[#81776D]">
-                      {pkg.shortDescription}
-                    </p>
-                    <p className="mt-1 text-xs text-[#6F655B]">
-                      {pkg.category}
-                    </p>
+                  <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#E9DFD1] pt-3 text-xs">
+                    <div>
+                      <p className="text-[#81776D]">Price</p>
+                      <p className="mt-0.5 font-semibold text-[#302821]">
+                        ৳{pkg.pricePerPerson.toLocaleString("en-BD")}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[#81776D]">Guests</p>
+                      <p className="mt-0.5 font-semibold text-[#302821]">
+                        {pkg.minGuests}
+                        {pkg.maxGuests ? ` – ${pkg.maxGuests}` : "+"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[#81776D]">Menu</p>
+                      <p className="mt-0.5 font-semibold text-[#302821]">
+                        {pkg.menuItems?.length ?? 0} items
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#E9DFD1] pt-3 text-xs">
-                  <div>
-                    <p className="text-[#81776D]">Price</p>
-                    <p className="mt-0.5 font-semibold text-[#302821]">
-                      ৳{pkg.pricePerPerson.toLocaleString("en-BD")}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[#81776D]">Guests</p>
-                    <p className="mt-0.5 font-semibold text-[#302821]">
-                      {pkg.minGuests}
-                      {pkg.maxGuests ? ` – ${pkg.maxGuests}` : "+"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[#81776D]">Menu</p>
-                    <p className="mt-0.5 font-semibold text-[#302821]">
-                      {pkg.menuItems?.length ?? 0} items
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center justify-between border-t border-[#E9DFD1] pt-3">
-                  <span
-                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                      pkg.status === "DRAFT"
-                        ? "bg-[#F5EBDD] text-[#8F5A2C]"
+                  <div className="mt-3 flex items-center justify-between border-t border-[#E9DFD1] pt-3">
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                        pkg.status === "DRAFT"
+                          ? "bg-[#F5EBDD] text-[#8F5A2C]"
+                          : pkg.isActive
+                            ? "bg-[#EDF3E4] text-[#526B35]"
+                            : "bg-[#FCE8E6] text-[#B5472E]"
+                      }`}
+                    >
+                      {pkg.status === "DRAFT"
+                        ? "Draft"
                         : pkg.isActive
-                          ? "bg-[#EDF3E4] text-[#526B35]"
-                          : "bg-[#FCE8E6] text-[#B5472E]"
-                    }`}
-                  >
-                    {pkg.status === "DRAFT"
-                      ? "Draft"
-                      : pkg.isActive
-                        ? "Published"
-                        : "Unavailable"}
-                  </span>
-                  <Link
-                    href={`/packages/${pkg._id}`}
-                    aria-label={`View ${pkg.name} details`}
-                    className="inline-flex size-9 items-center justify-center rounded-lg border border-[#E9DFD1] text-[#6F655B]"
-                  >
-                    <Eye size={16} />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="hidden w-full overflow-x-auto md:block">
-            <Table className="min-w-[850px]">
-              <TableHeader>
-                <TableRow className="border-[#E9DFD1] bg-[#F7F5EF] hover:bg-[#F7F5EF]">
-                  <TableHead className="pl-5">Package</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Price / Person</TableHead>
-                  <TableHead>Guests</TableHead>
-                  <TableHead>Menu</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="pr-5 text-right">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
+                          ? "Published"
+                          : "Unavailable"}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/packages/${pkg._id}`}
+                        aria-label={`View ${pkg.name} details`}
+                        className="inline-flex size-9 items-center justify-center rounded-lg border border-[#E9DFD1] text-[#6F655B]"
+                      >
+                        <Eye size={16} />
+                      </Link>
 
-              <TableBody>
-                {filteredPackages.map((pkg) => (
-                  <ManagerPackageCard key={pkg._id} pkg={pkg} />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        title="Edit package"
+                        aria-label={`Edit ${pkg.name}`}
+                        onClick={() => setEditingPkg(pkg)}
+                        className="size-9 rounded-lg border-[#E9DFD1]"
+                      >
+                        <Pencil size={15} />
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        title="Delete package"
+                        aria-label={`Delete ${pkg.name}`}
+                        onClick={() => setDeletingPkg(pkg)}
+                        className="size-9 rounded-lg border-[#E9DFD1]"
+                      >
+                        <Trash2 size={15} />
+                      </Button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden w-full overflow-x-auto md:block">
+              <Table className="min-w-[850px]">
+                <TableHeader>
+                  <TableRow className="border-[#E9DFD1] bg-[#F7F5EF] hover:bg-[#F7F5EF]">
+                    <TableHead className="pl-5">Package</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Price / Person</TableHead>
+                    <TableHead>Guests</TableHead>
+                    <TableHead>Menu</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="pr-5 text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+
+                <TableBody>
+                  {filteredPackages.map((pkg) => (
+                    <ManagerPackageCard
+                      key={pkg._id}
+                      pkg={pkg}
+                      onEdit={setEditingPkg}
+                      onDelete={setDeletingPkg}
+                    />
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </>
         )}
       </div>
@@ -343,6 +378,25 @@ export default function ManagerPackages() {
       <AddPackageDialog
         open={isAddOpen}
         onOpenChange={setIsAddOpen}
+        email={email}
+        onSuccess={loadPackages}
+      />
+      <EditPackageDialog
+        pkg={editingPkg}
+        open={Boolean(editingPkg)}
+        onOpenChange={(open) => {
+          if (!open) setEditingPkg(null);
+        }}
+        email={email}
+        onSuccess={loadPackages}
+      />
+
+      <DeletePackageDialog
+        pkg={deletingPkg}
+        open={Boolean(deletingPkg)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingPkg(null);
+        }}
         email={email}
         onSuccess={loadPackages}
       />

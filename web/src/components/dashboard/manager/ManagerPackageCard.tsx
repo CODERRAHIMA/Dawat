@@ -27,7 +27,15 @@ function getPackageStatus(pkg: ManagerPackage) {
   };
 }
 
-export default function ManagerPackageCard({ pkg }: { pkg: ManagerPackage }) {
+export default function ManagerPackageCard({
+  pkg,
+  onEdit,
+  onDelete,
+}: {
+  pkg: ManagerPackage;
+  onEdit: (pkg: ManagerPackage) => void;
+  onDelete: (pkg: ManagerPackage) => void;
+}) {
   const status = getPackageStatus(pkg);
 
   return (
@@ -113,7 +121,8 @@ export default function ManagerPackageCard({ pkg }: { pkg: ManagerPackage }) {
             variant="outline"
             size="icon"
             title="Edit package"
-            disabled
+            aria-label={`Edit ${pkg.name}`}
+            onClick={() => onEdit(pkg)}
             className="size-9 rounded-lg border-[#E9DFD1]"
           >
             <Pencil size={15} />
@@ -124,7 +133,8 @@ export default function ManagerPackageCard({ pkg }: { pkg: ManagerPackage }) {
             variant="outline"
             size="icon"
             title="Delete package"
-            disabled
+            aria-label={`Delete ${pkg.name}`}
+            onClick={() => onDelete(pkg)}
             className="size-9 rounded-lg border-[#E9DFD1]"
           >
             <Trash2 size={15} />
