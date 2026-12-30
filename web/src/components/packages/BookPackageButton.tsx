@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight, CalendarDays, CheckCircle2, Loader2 } from "lucide-react";
 import {
   Dialog,
@@ -37,6 +38,7 @@ export default function BookPackageButton({
   maxGuests,
   className,
 }: Props) {
+  const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
 
@@ -54,12 +56,77 @@ export default function BookPackageButton({
   const [guestCount, setGuestCount] = useState(String(minGuests));
   const [specialNotes, setSpecialNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeBookingPackageId, setActiveBookingPackageId] = useState<
+    string | null
+  >(null);
+  const [checkedCustomerId, setCheckedCustomerId] = useState<string | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [submittedTotal, setSubmittedTotal] = useState<number | null>(null);
+  const hasActiveBooking =
+    Boolean(user?.id) &&
+    checkedCustomerId === user?.id &&
+    activeBookingPackageId === packageId;
+  const isCheckingBooking =
+    Boolean(user?.id) && checkedCustomerId !== user?.id;
 
   const parsedGuests = Number.parseInt(guestCount, 10) || 0;
   const estimatedTotal = parsedGuests > 0 ? parsedGuests * pricePerPerson : 0;
   const todayDate = new Date().toISOString().split("T")[0];
+
+  useEffect(() => {
+    if (!user?.id) {
+      return;
+    }
+
+    let cancelled = false;
+    const checkActiveBooking = async () => {
+      setActiveBookingPackageId(null);
+
+      try {
+        const res = await fetch(`${API_BASE}/bookings/customer/${user.id}`, {
+          cache: "no-store",
+        });
+        const json = await res.json();
+
+        if (!res.ok) return;
+
+        const bookings = Array.isArray(json?.data) ? json.data : [];
+        const activeStatuses = new Set([
+          "PENDING",
+          "CONFIRMED",
+          "PREPARATION",
+          "IN_PROGRESS",
+        ]);
+        const alreadyBooked = bookings.some(
+          (booking: { packageId?: string; status?: string }) => {
+            const bookingPackageId =
+              typeof booking.packageId === "string"
+                ? booking.packageId
+                : String(booking.packageId ?? "");
+
+            return (
+              bookingPackageId === packageId &&
+              activeStatuses.has(String(booking.status ?? "").toUpperCase())
+            );
+          },
+        );
+
+        if (!cancelled) {
+          setActiveBookingPackageId(alreadyBooked ? packageId : null);
+        }
+      } catch {
+        if (!cancelled) setActiveBookingPackageId(null);
+      } finally {
+        if (!cancelled) setCheckedCustomerId(user.id);
+      }
+    };
+
+    void checkActiveBooking();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [packageId, user?.id]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
@@ -131,6 +198,7 @@ export default function BookPackageButton({
       setEventLocation("");
       setGuestCount(String(minGuests));
       setSpecialNotes("");
+      setActiveBookingPackageId(packageId);
     } catch {
       setErrorText("Network error while submitting booking request.");
     } finally {
@@ -142,14 +210,18 @@ export default function BookPackageButton({
     <>
       <button
         type="button"
-        disabled={isNonCustomer}
+        disabled={isNonCustomer || hasActiveBooking || isCheckingBooking}
         title={
           isNonCustomer
             ? "Only customer accounts can book catering packages."
+            : hasActiveBooking
+              ? "You already have an active booking for this package."
+              : isCheckingBooking
+                ? "Checking your existing bookings..."
             : undefined
         }
         onClick={() => {
-          if (isNonCustomer) return;
+          if (isNonCustomer || hasActiveBooking || isCheckingBooking) return;
           setOpen(true);
         }}
         className={
@@ -158,7 +230,11 @@ export default function BookPackageButton({
         }
       >
         <CalendarDays size={19} />
-        Book This Package
+        {isCheckingBooking
+          ? "Checking Booking..."
+          : hasActiveBooking
+            ? "Already Booked"
+            : "Book This Package"}
         <ArrowRight size={18} />
       </button>
 
@@ -186,9 +262,12 @@ export default function BookPackageButton({
                 Please sign in to your account to submit a catering booking
                 request.
               </p>
-              <Button className="bg-[#B77945] text-white hover:bg-[#98663A]">
-                <Link href="/login">Sign In to Continue</Link>
-              </Button>
+              <Link
+                href={`/login?returnTo=${encodeURIComponent(pathname)}`}
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-[#B77945] px-2.5 text-sm font-medium text-white transition-all hover:bg-[#98663A]"
+              >
+                Sign In to Continue
+              </Link>
             </div>
           ) : submittedTotal !== null ? (
             <div className="space-y-4 py-4 text-center">

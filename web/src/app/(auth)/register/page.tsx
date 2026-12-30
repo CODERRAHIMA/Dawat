@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { Suspense, useRef, useState, type ChangeEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -26,8 +26,9 @@ import { Separator } from "@/components/ui/separator";
 import { signIn, signUp } from "@/lib/auth-client";
 import { uploadImageToImgBB } from "@/lib/upload-image";
 
-export default function RegisterPage() {
+function RegisterPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const reduce = useReducedMotion();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,6 +39,9 @@ export default function RegisterPage() {
   const [pending, setPending] = useState<"email" | "google" | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const candidate = searchParams.get("returnTo");
+  const returnTo =
+    candidate?.startsWith("/") && !candidate.startsWith("//") ? candidate : "/";
 
   const handleImageChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -112,8 +116,12 @@ export default function RegisterPage() {
       }
 
       alert("Your account has been created successfully.");
-      router.push("/");
-      router.refresh();
+      const candidate = new URLSearchParams(window.location.search).get("returnTo");
+      const destination =
+        candidate?.startsWith("/") && !candidate.startsWith("//")
+          ? candidate
+          : "/";
+      router.replace(destination);
     } catch {
       alert("Unable to create your account right now. Please try again later.");
       setPending(null);
@@ -126,6 +134,7 @@ export default function RegisterPage() {
     try {
       const { error } = await signIn.social({
         provider: "google",
+        callbackURL: returnTo,
       });
 
       if (error) {
@@ -515,7 +524,11 @@ export default function RegisterPage() {
           <p className="mt-7 text-center text-sm text-[#81776D]">
             Already have an account?{" "}
             <Link
-              href="/login"
+              href={
+                returnTo === "/"
+                  ? "/login"
+                  : `/login?returnTo=${encodeURIComponent(returnTo)}`
+              }
               className="font-semibold text-[#B77945] transition-colors hover:text-[#302821]"
             >
               Sign in
@@ -524,5 +537,13 @@ export default function RegisterPage() {
         </motion.div>
       </div>
     </main>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterPageContent />
+    </Suspense>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -20,11 +20,15 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { signIn } from "@/lib/auth-client";
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const reduce = useReducedMotion();
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState<"email" | "google" | null>(null);
+  const candidate = searchParams.get("returnTo");
+  const returnTo =
+    candidate?.startsWith("/") && !candidate.startsWith("//") ? candidate : "/";
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,8 +61,12 @@ export default function LoginPage() {
       }
 
       alert("Welcome back!");
-      router.push("/");
-      router.refresh();
+      const candidate = new URLSearchParams(window.location.search).get("returnTo");
+      const destination =
+        candidate?.startsWith("/") && !candidate.startsWith("//")
+          ? candidate
+          : "/";
+      router.replace(destination);
     } catch {
       alert("Unable to sign you in right now. Please try again.");
       setPending(null);
@@ -71,6 +79,7 @@ export default function LoginPage() {
     try {
       const { error } = await signIn.social({
         provider: "google",
+        callbackURL: returnTo,
       });
 
       if (error) {
@@ -243,7 +252,11 @@ export default function LoginPage() {
           <p className="mt-7 text-center text-sm text-[#81776D]">
             Don&apos;t have an account?{" "}
             <Link
-              href="/register"
+              href={
+                returnTo === "/"
+                  ? "/register"
+                  : `/register?returnTo=${encodeURIComponent(returnTo)}`
+              }
               className="font-semibold text-[#B77945] transition-colors hover:text-[#302821]"
             >
               Create account
@@ -252,5 +265,13 @@ export default function LoginPage() {
         </motion.div>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
   );
 }
