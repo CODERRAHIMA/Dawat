@@ -2,8 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { Search, UserCog, Users } from "lucide-react";
+import {
+  Building2,
+  Eye,
+  Search,
+  ShieldCheck,
+  UserCog,
+  Users,
+} from "lucide-react";
+import PackageStats, {
+  type StatCardItem,
+} from "@/components/dashboard/PackageStats";
 import CustomerRoleDialog from "@/components/dashboard/admin/customers/CustomerRoleDialog";
+import CustomerDetailsDialog from "@/components/dashboard/admin/customers/CustomerDetailsDialog";
 import {
   API_BASE,
   CUSTOMER_TABS,
@@ -24,6 +35,7 @@ export default function ManageCustomersPage() {
     text: string;
   } | null>(null);
 
+  const [detailsUser, setDetailsUser] = useState<PlatformUser | null>(null);
   const [selectedUser, setSelectedUser] = useState<PlatformUser | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -67,9 +79,7 @@ export default function ManageCustomersPage() {
           });
         }
       } finally {
-        if (active) {
-          setIsLoading(false);
-        }
+        if (active) setIsLoading(false);
       }
     };
 
@@ -79,6 +89,44 @@ export default function ManageCustomersPage() {
       active = false;
     };
   }, []);
+
+  const userStats: StatCardItem[] = useMemo(
+    () => [
+      {
+        title: "Total Users",
+        value: users.length,
+        description: "All registered accounts",
+        icon: Users,
+        iconBg: "bg-[#F5EBDD]",
+        iconColor: "text-[#A66B37]",
+      },
+      {
+        title: "Customers",
+        value: users.filter((u) => normalizeRole(u.role) === "customer").length,
+        description: "Standard customer accounts",
+        icon: Users,
+        iconBg: "bg-[#E8F0E5]",
+        iconColor: "text-[#557A48]",
+      },
+      {
+        title: "Managers",
+        value: users.filter((u) => normalizeRole(u.role) === "manager").length,
+        description: "Catering business managers",
+        icon: Building2,
+        iconBg: "bg-[#FDF0DD]",
+        iconColor: "text-[#B77945]",
+      },
+      {
+        title: "Admins",
+        value: users.filter((u) => normalizeRole(u.role) === "admin").length,
+        description: "Platform administrators",
+        icon: ShieldCheck,
+        iconBg: "bg-[#EEEAE5]",
+        iconColor: "text-[#6F655B]",
+      },
+    ],
+    [users],
+  );
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -131,18 +179,18 @@ export default function ManageCustomersPage() {
 
   return (
     <div className="w-full space-y-6">
-      {/* Header */}
       <div>
         <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
           Manage Customers
         </h1>
         <p className="mt-1 text-sm text-[#6F655B]">
-          Search registered users and promote customers to Manager or Admin when
-          needed.
+          Search registered users, inspect individual details, and promote
+          customers to Manager or Admin.
         </p>
       </div>
 
-      {/* Feedback Banner */}
+      <PackageStats items={userStats} ariaLabel="Customer and user stats" />
+
       {notice && (
         <div
           className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
@@ -219,7 +267,7 @@ export default function ManageCustomersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#EFE8DB] bg-[#F5EBDD]/60 text-xs uppercase tracking-wider text-[#6F655B]">
                   <th className="px-5 py-3.5 font-semibold">User</th>
@@ -230,7 +278,7 @@ export default function ManageCustomersPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFE8DB]">
+                            <tbody className="divide-y divide-[#EFE8DB]">
                 {filteredUsers.map((user) => {
                   const role = normalizeRole(user.role);
                   return (
@@ -254,7 +302,9 @@ export default function ManageCustomersPage() {
                           </span>
                         </div>
                       </td>
+
                       <td className="px-5 py-4 text-[#6F655B]">{user.email}</td>
+
                       <td className="px-5 py-4">
                         <span
                           className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${ROLE_BADGE_STYLE[role]}`}
@@ -262,18 +312,30 @@ export default function ManageCustomersPage() {
                           {role}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDialogError(null);
-                            setSelectedUser(user);
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5C3AC] px-3 py-1.5 text-xs font-semibold text-[#302821] transition hover:bg-[#EFE8DB]"
-                        >
-                          <UserCog size={14} />
-                          Change Role
-                        </button>
+
+                      <td className="px-5 py-4">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDetailsUser(user)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D5C3AC] px-2.5 py-1.5 text-xs font-semibold text-[#302821] transition hover:bg-[#EFE8DB]"
+                          >
+                            <Eye size={14} />
+                            View
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDialogError(null);
+                              setSelectedUser(user);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5C3AC] px-3 py-1.5 text-xs font-semibold text-[#302821] transition hover:bg-[#EFE8DB]"
+                          >
+                            <UserCog size={14} />
+                            Change Role
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -283,7 +345,12 @@ export default function ManageCustomersPage() {
           </div>
         )}
       </div>
-      {/* Role Change Modal */}
+
+      <CustomerDetailsDialog
+        user={detailsUser}
+        onClose={() => setDetailsUser(null)}
+      />
+
       <CustomerRoleDialog
         user={selectedUser}
         isUpdating={isUpdating}

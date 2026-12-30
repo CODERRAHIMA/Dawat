@@ -4,13 +4,22 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   Check,
+  CheckCircle2,
+  Clock,
+  Eye,
   Search,
   ShieldCheck,
   ShieldOff,
   Store,
+  UserPlus,
   X,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import PackageStats, {
+  type StatCardItem,
+} from "@/components/dashboard/PackageStats";
 import ManagerStatusDialog from "@/components/dashboard/admin/managers/ManagerStatusDialog";
+import AuthorizeManagerDialog from "@/components/dashboard/admin/managers/AuthorizeManagerDialog";
 import {
   API_BASE,
   MANAGER_TABS,
@@ -19,6 +28,7 @@ import {
   type ManagerDialogAction,
   type ManagerFilterTab,
 } from "@/components/dashboard/admin/managers/manager.constants";
+import ManagerDetailsDialog from "@/components/dashboard/admin/managers/ManagerDetailsDialog";
 
 const APPROVAL_BADGE: Record<ApprovalStatus, { label: string; style: string }> =
   {
@@ -45,6 +55,11 @@ export default function ManageManagersPage() {
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  const [detailsManager, setDetailsManager] = useState<ManagerBusiness | null>(
+    null,
+  );
+  const [showAuthorize, setShowAuthorize] = useState(false);
 
   const [selectedManager, setSelectedManager] =
     useState<ManagerBusiness | null>(null);
@@ -100,9 +115,7 @@ export default function ManageManagersPage() {
           });
         }
       } finally {
-        if (active) {
-          setIsLoading(false);
-        }
+        if (active) setIsLoading(false);
       }
     };
 
@@ -112,6 +125,46 @@ export default function ManageManagersPage() {
       active = false;
     };
   }, []);
+
+  const managerStats: StatCardItem[] = useMemo(
+    () => [
+      {
+        title: "Total Managers",
+        value: managers.length,
+        description: "Registered catering businesses",
+        icon: Store,
+        iconBg: "bg-[#F5EBDD]",
+        iconColor: "text-[#A66B37]",
+      },
+      {
+        title: "Pending Approval",
+        value: managers.filter(
+          (m) => (m.approvalStatus ?? "PENDING") === "PENDING",
+        ).length,
+        description: "Awaiting admin review",
+        icon: Clock,
+        iconBg: "bg-[#FDF0DD]",
+        iconColor: "text-[#B77945]",
+      },
+      {
+        title: "Active Accounts",
+        value: managers.filter((m) => m.isActive !== false).length,
+        description: "Currently enabled managers",
+        icon: CheckCircle2,
+        iconBg: "bg-[#E8F0E5]",
+        iconColor: "text-[#557A48]",
+      },
+      {
+        title: "Inactive Accounts",
+        value: managers.filter((m) => m.isActive === false).length,
+        description: "Paused or deactivated",
+        icon: ShieldOff,
+        iconBg: "bg-[#EEEAE5]",
+        iconColor: "text-[#81776D]",
+      },
+    ],
+    [managers],
+  );
 
   const filteredManagers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -196,18 +249,29 @@ export default function ManageManagersPage() {
 
   return (
     <div className="w-full space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
-          Manage Catering Managers
-        </h1>
-        <p className="mt-1 text-sm text-[#6F655B]">
-          Review registered catering businesses, approve requests, and control
-          their active status.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
+            Manage Catering Managers
+          </h1>
+          <p className="mt-1 text-sm text-[#6F655B]">
+            Authorize managers, inspect their packages and bookings, and control
+            account status.
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          onClick={() => setShowAuthorize(true)}
+          className="w-fit bg-[#B77945] text-white hover:bg-[#98663A]"
+        >
+          <UserPlus className="h-4 w-4" />
+          Add / Authorize Manager
+        </Button>
       </div>
 
-      {/* Feedback Banner */}
+      <PackageStats items={managerStats} ariaLabel="Catering manager stats" />
+
       {notice && (
         <div
           className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
@@ -261,7 +325,7 @@ export default function ManageManagersPage() {
         </div>
       </div>
 
-      {/* Table Container */}
+            {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7]">
         {isLoading ? (
           <div className="space-y-3 p-5">
@@ -284,7 +348,7 @@ export default function ManageManagersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[880px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#EFE8DB] bg-[#F5EBDD]/60 text-xs uppercase tracking-wider text-[#6F655B]">
                   <th className="px-5 py-3.5 font-semibold">Business</th>
@@ -303,7 +367,7 @@ export default function ManageManagersPage() {
                   const approval = manager.approvalStatus ?? "PENDING";
                   const badge = APPROVAL_BADGE[approval];
 
-                                    return (
+                  return (
                     <tr
                       key={manager._id}
                       className="transition hover:bg-[#F5EBDD]/30"
@@ -355,6 +419,15 @@ export default function ManageManagersPage() {
 
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDetailsManager(manager)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D5C3AC] px-2.5 py-1.5 text-xs font-semibold text-[#302821] transition hover:bg-[#EFE8DB]"
+                          >
+                            <Eye size={14} />
+                            View
+                          </button>
+
                           {approval === "PENDING" && (
                             <>
                               <button
@@ -419,7 +492,6 @@ export default function ManageManagersPage() {
         )}
       </div>
 
-      {/* Approval & Active Status Confirmation Dialog */}
       <ManagerStatusDialog
         manager={selectedManager}
         action={selectedAction}
@@ -427,6 +499,24 @@ export default function ManageManagersPage() {
         errorMessage={dialogError}
         onCancel={closeActionDialog}
         onConfirm={handleConfirmAction}
+      />
+
+      <ManagerDetailsDialog
+        manager={detailsManager}
+        onClose={() => setDetailsManager(null)}
+      />
+
+      <AuthorizeManagerDialog
+        open={showAuthorize}
+        onClose={() => setShowAuthorize(false)}
+        onAuthorized={async (savedName) => {
+          setShowAuthorize(false);
+          setNotice({
+            type: "success",
+            text: `Authorized "${savedName}" as an active catering manager.`,
+          });
+          await reloadManagers();
+        }}
       />
     </div>
   );

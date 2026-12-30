@@ -89,8 +89,8 @@ const createCheckoutSession = async (bookingId: string, customerId: string) => {
       transactionId,
       customerId: booking.customerId,
     },
-    success_url: `${clientUrl}/dashboard/customer/bookings?payment=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${clientUrl}/dashboard/customer/bookings?payment=cancelled&booking_id=${booking._id}`,
+    success_url: `${clientUrl}/dashboard/customer/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${clientUrl}/dashboard/customer/payment/cancel?booking_id=${booking._id}`,
   });
 
   await Transaction.create({
