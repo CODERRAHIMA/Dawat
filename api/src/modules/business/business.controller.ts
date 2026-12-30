@@ -53,7 +53,56 @@ const updateBusinessStatus = async (req: Request, res: Response) => {
   }
 };
 
+const getBusinessByManagerId = async (req: Request, res: Response) => {
+  try {
+    const result = await businessService.getBusinessByManagerId(
+      req.params.managerId as string
+    );
+    res.status(200).json({ success: true, data: result });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Failed to load business profile.",
+    });
+  }
+};
+
+const upsertBusinessByManagerId = async (req: Request, res: Response) => {
+  try {
+    const { businessName, description, phone, email, address, logo } =
+      req.body ?? {};
+
+    if (
+      !businessName?.trim() ||
+      !description?.trim() ||
+      !phone?.trim() ||
+      !email?.trim() ||
+      !address?.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Business name, description, phone, email, and address are required.",
+      });
+    }
+
+    const result = await businessService.upsertBusinessByManagerId(
+      req.params.managerId as string,
+      { businessName, description, phone, email, address, logo }
+    );
+
+    res.status(200).json({ success: true, data: result });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Failed to save business profile.",
+    });
+  }
+};
+
 export const businessController = {
   getAllBusinesses,
   updateBusinessStatus,
+  getBusinessByManagerId,
+  upsertBusinessByManagerId,
 };

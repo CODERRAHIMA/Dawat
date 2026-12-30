@@ -9,6 +9,15 @@ const ALLOWED_APPROVAL_STATUSES: ApprovalStatus[] = [
   "REJECTED",
 ];
 
+export interface UpsertBusinessPayload {
+  businessName: string;
+  description: string;
+  phone: string;
+  email: string;
+  address: string;
+  logo?: string | null;
+}
+
 const getAllBusinesses = async () => {
   return await Business.find().sort({ createdAt: -1 }).lean();
 };
@@ -58,7 +67,38 @@ const updateBusinessStatus = async (
   ).lean();
 };
 
+const getBusinessByManagerId = async (managerId: string) => {
+  return await Business.findOne({ managerId }).lean();
+};
+
+const upsertBusinessByManagerId = async (
+  managerId: string,
+  payload: UpsertBusinessPayload
+) => {
+  return await Business.findOneAndUpdate(
+    { managerId },
+    {
+      $set: {
+        businessName: payload.businessName.trim(),
+        description: payload.description.trim(),
+        phone: payload.phone.trim(),
+        email: payload.email.trim().toLowerCase(),
+        address: payload.address.trim(),
+        logo: payload.logo?.trim() || null,
+      },
+      $setOnInsert: {
+        managerId,
+        approvalStatus: "PENDING",
+        isActive: true,
+      },
+    },
+    { new: true, upsert: true, runValidators: true }
+  ).lean();
+};
+
 export const businessService = {
   getAllBusinesses,
   updateBusinessStatus,
+  getBusinessByManagerId,
+  upsertBusinessByManagerId,
 };

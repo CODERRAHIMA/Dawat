@@ -91,4 +91,59 @@ router.patch("/:id/role", async (req: Request, res: Response) => {
   }
 });
 
+router.patch("/:id/profile", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const name = String(req.body?.name ?? "").trim();
+    const rawImage = req.body?.image;
+    const image =
+      typeof rawImage === "string" && rawImage.trim()
+        ? rawImage.trim()
+        : "/defaultProfile.jpg";
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        message: "Full name is required.",
+      });
+    }
+
+    const db = mongoose.connection.db;
+    if (!db) {
+      return res.status(500).json({
+        success: false,
+        message: "Database connection is not ready.",
+      });
+    }
+
+    const filter = mongoose.Types.ObjectId.isValid(id as string)
+      ? { _id: new mongoose.Types.ObjectId(id as string) }
+      : ({ _id: id } as Record<string, unknown>);
+
+    const result = await db.collection("user").findOneAndUpdate(
+      filter,
+      { $set: { name, image, updatedAt: new Date() } },
+      {
+        returnDocument: "after",
+        projection: { name: 1, email: 1, image: 1, role: 1 },
+      }
+    );
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    res.status(200).json({ success: true, data: result });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Failed to update personal info.",
+    });
+  }
+});
+
+
 export const UserRoutes = router;
