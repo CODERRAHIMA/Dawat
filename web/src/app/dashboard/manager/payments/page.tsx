@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, CheckCircle2, Clock, Wallet } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  ReceiptText,
+  Wallet,
+} from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import { useSession } from "@/lib/auth-client";
 import PackageStats, {
   type StatCardItem,
@@ -142,16 +150,46 @@ export default function ManagerPaymentsPage() {
         </div>
       )}
 
-      <AwaitingPaymentsSection
-        bookings={awaitingBookings}
-        isLoading={loading}
-      />
+      <Tabs defaultValue="transactions" className="w-full space-y-5">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-2xl border border-[#D9C9B5] bg-[#F5EBDD] p-1.5 shadow-sm group-data-[orientation=horizontal]/tabs:h-auto sm:w-[28rem]">
+          <TabsTrigger
+            value="transactions"
+            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-[#6F655B] transition-colors data-[state=active]:bg-[#B77945] data-[state=active]:text-white data-[state=active]:shadow-sm data-active:bg-[#B77945] data-active:text-white data-active:hover:text-white data-active:shadow-sm"
+          >
+            <ReceiptText className="h-4 w-4 shrink-0" />
+            <span>Transactions ({transactions.length})</span>
+          </TabsTrigger>
 
-      <TransactionsTable
-        transactions={transactions}
-        isLoading={loading}
-        onSelectTransaction={setSelectedTxn}
-      />
+          <TabsTrigger
+            value="awaiting"
+            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-[#6F655B] transition-colors data-[state=active]:bg-[#B77945] data-[state=active]:text-white data-[state=active]:shadow-sm data-active:bg-[#B77945] data-active:text-white data-active:hover:text-white data-active:shadow-sm"
+          >
+            <Clock className="h-4 w-4 shrink-0" />
+            <span>Awaiting ({awaitingBookings.length})</span>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent
+          value="transactions"
+          className="mt-0 focus-visible:outline-none"
+        >
+          <TransactionsTable
+            transactions={transactions}
+            isLoading={loading}
+            onSelectTransaction={setSelectedTxn}
+          />
+        </TabsContent>
+
+        <TabsContent
+          value="awaiting"
+          className="mt-0 focus-visible:outline-none"
+        >
+          <AwaitingPaymentsSection
+            bookings={awaitingBookings}
+            isLoading={loading}
+          />
+        </TabsContent>
+      </Tabs>
 
       <TransactionDetailsDialog
         transaction={selectedTxn}
