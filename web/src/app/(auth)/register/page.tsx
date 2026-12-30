@@ -102,7 +102,7 @@ export default function RegisterPage() {
         name,
         email,
         password: pwd,
-        ...(profileImageUrl ? { image: profileImageUrl } : {}),
+        image: profileImageUrl ?? "/defaultProfile.jpg",
       });
 
       if (error) {

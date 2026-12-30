@@ -76,14 +76,6 @@ const isActiveLink = (pathname: string, href: string) =>
     ? pathname === "/"
     : pathname === href || pathname.startsWith(`${href}/`);
 
-const getInitials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("") || "U";
-
 function useLogout(onSuccess?: () => void) {
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -114,6 +106,8 @@ function useLogout(onSuccess?: () => void) {
   return { logout, isLoggingOut };
 }
 
+const DEFAULT_AVATAR = "/defaultProfile.jpg";
+
 function UserAvatar({
   user,
   className,
@@ -124,12 +118,18 @@ function UserAvatar({
   return (
     <Avatar className={className}>
       <AvatarImage
-        src={user.image || ""}
+        src={user.image || DEFAULT_AVATAR}
         alt={user.name}
         referrerPolicy="no-referrer"
+        className="object-cover"
       />
-      <AvatarFallback className="bg-[#8F5A2C] font-semibold text-[#FAF6F0]">
-        {getInitials(user.name)}
+      <AvatarFallback className="bg-[#EFE5D5] p-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={DEFAULT_AVATAR}
+          alt={user.name}
+          className="h-full w-full object-cover"
+        />
       </AvatarFallback>
     </Avatar>
   );

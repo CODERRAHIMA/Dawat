@@ -13,13 +13,7 @@ type DashboardUserProps = {
   image?: string | null;
 };
 
-const getInitials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("") || "U";
+const DEFAULT_AVATAR = "/defaultProfile.jpg";
 
 export default function DashboardUser({
   name,
@@ -55,12 +49,18 @@ export default function DashboardUser({
     <div className="flex items-center gap-3 rounded-xl border border-[#E4D8C5] bg-white/50 p-2.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
       <Avatar className="size-10 shrink-0">
         <AvatarImage
-          src={image || ""}
+          src={image || DEFAULT_AVATAR}
           alt={name}
           referrerPolicy="no-referrer"
+          className="object-cover"
         />
-        <AvatarFallback className="bg-[#8F5A2C] font-semibold text-[#F5EBDD]">
-          {getInitials(name)}
+        <AvatarFallback className="bg-[#EFE5D5] p-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={DEFAULT_AVATAR}
+            alt={name}
+            className="h-full w-full object-cover"
+          />
         </AvatarFallback>
       </Avatar>
 
