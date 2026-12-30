@@ -69,6 +69,16 @@ const getCustomerBookings = async (req: Request, res: Response) => {
   }
 };
 
+const getAllBookingsForAdmin = async (_req: Request, res: Response) => {
+  try {
+    const result = await bookingService.getAllBookingsForAdmin();
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
 const updateBookingStatus = async (req: Request, res: Response) => {
   try {
     const nextStatus = String(req.body?.status ?? "").trim() as BookingStatus;
@@ -109,10 +119,31 @@ const cancelBooking = async (req: Request, res: Response) => {
   }
 };
 
+const moderateBookingByAdmin = async (req: Request, res: Response) => {
+  try {
+    const result = await bookingService.moderateBookingByAdmin(
+      String(req.params.id),
+      req.body ?? {}
+    );
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found.",
+      });
+    }
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    const { statusCode, message } = getErrorMeta(err);
+    res.status(statusCode).json({ success: false, message });
+  }
+};
+
 export const bookingController = {
   createBooking,
   getManagerBookings,
   getCustomerBookings,
+  getAllBookingsForAdmin,
   updateBookingStatus,
   cancelBooking,
+  moderateBookingByAdmin,
 };

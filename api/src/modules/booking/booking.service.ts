@@ -22,6 +22,14 @@ export interface CreateBookingPayload {
   specialNotes?: string;
 }
 
+export interface AdminModerateBookingPayload {
+  issueStatus?: "NONE" | "OPEN" | "RESOLVED";
+  reportedIssue?: string;
+  isFlagged?: boolean;
+  adminNote?: string;
+  forceCancel?: boolean;
+}
+
 const createBooking = async (payload: CreateBookingPayload) => {
   const db = mongoose.connection.db;
   if (db) {
@@ -145,6 +153,13 @@ const getBookingsByCustomer = async (customerId: string) => {
   return await Booking.find({ customerId }).sort({ createdAt: -1 }).lean();
 };
 
+const getAllBookingsForAdmin = async () => {
+  return await Booking.find({})
+    .populate("businessId", "businessName email address")
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
 const updateBookingStatus = async (id: string, nextStatus: BookingStatus) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw Object.assign(new Error("Invalid booking ID."), { statusCode: 400 });
@@ -188,10 +203,46 @@ const cancelPendingBooking = async (id: string, customerId: string) => {
   return booking.toObject();
 };
 
+const moderateBookingByAdmin = async (
+  id: string,
+  payload: AdminModerateBookingPayload
+) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw Object.assign(new Error("Invalid booking ID."), { statusCode: 400 });
+  }
+
+  const booking = await Booking.findById(id);
+  if (!booking) return null;
+
+  if (payload.reportedIssue !== undefined) {
+    booking.reportedIssue = String(payload.reportedIssue).trim();
+  }
+  if (
+    payload.issueStatus &&
+    ["NONE", "OPEN", "RESOLVED"].includes(payload.issueStatus)
+  ) {
+    booking.issueStatus = payload.issueStatus;
+  }
+  if (typeof payload.isFlagged === "boolean") {
+    booking.isFlagged = payload.isFlagged;
+  }
+  if (payload.adminNote !== undefined) {
+    booking.adminNote = String(payload.adminNote).trim();
+  }
+  if (payload.forceCancel) {
+    booking.status = "CANCELLED";
+  }
+
+  await booking.save();
+  return booking.toObject();
+};
+
 export const bookingService = {
   createBooking,
   getBookingsByManager,
   getBookingsByCustomer,
+  getAllBookingsForAdmin,
   updateBookingStatus,
   cancelPendingBooking,
+  moderateBookingByAdmin,
 };

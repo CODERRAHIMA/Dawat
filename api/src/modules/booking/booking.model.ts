@@ -112,11 +112,30 @@ const bookingSchema = new Schema(
       type: Date,
       default: null,
     },
+    reportedIssue: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    issueStatus: {
+      type: String,
+      enum: ["NONE", "OPEN", "RESOLVED"],
+      default: "NONE",
+    },
+    isFlagged: {
+      type: Boolean,
+      default: false,
+    },
+    adminNote: {
+      type: String,
+      default: "",
+      trim: true,
+    },
   },
   {
     timestamps: true,
     collection: "bookings",
-  }
+  },
 );
 
 const Booking =
