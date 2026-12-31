@@ -3,7 +3,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import routes from "./routes/index.js";
 import globalErrorHandler from "./middlewares/error.middleware.js";
-import { env } from "./config/env.js";
+import connectDB from "./config/db.js";
 import { transactionController } from "./modules/transaction/transaction.controller.js";
 
 const app: Application = express();
@@ -19,12 +19,12 @@ app.use(
   }),
 );
 
-let connectPromise: Promise<typeof mongoose> | null = null;
+let connectPromise: Promise<void> | null = null;
 
 app.use("/api/v1", async (_req, _res, next) => {
   try {
     if (mongoose.connection.readyState !== 1) {
-      connectPromise ??= mongoose.connect(env.DATABASE_URL);
+      connectPromise ??= connectDB();
       await connectPromise;
     }
     next();
@@ -46,34 +46,11 @@ app.use(express.urlencoded({ extended: true }));
 // API Routes
 app.use("/api/v1", routes);
 
-app.get("/", async (_req: Request, res: Response) => {
-  try {
-    if (mongoose.connection.readyState !== 1) {
-      connectPromise ??= mongoose.connect(env.DATABASE_URL);
-      await connectPromise;
-    }
-
-    const db = mongoose.connection.db;
-    const collections = db ? await db.listCollections().toArray() : [];
-    const counts: Record<string, number> = {};
-
-    if (db) {
-      for (const col of collections) {
-        counts[col.name] = await db.collection(col.name).countDocuments();
-      }
-    }
-
-    res.status(200).json({
-      success: true,
-      dbName: mongoose.connection.name,
-      counts,
-    });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err instanceof Error ? err.message : "DB check failed",
-    });
-  }
+app.get("/", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "Dawat API is running",
+  });
 });
 
 // 404 Handler
