@@ -1,32 +1,52 @@
-import express, { Application } from "express";
-import {Request, Response} from "express";
+import express, { Application, type Request, type Response } from "express";
 import cors from "cors";
-import routes from './routes/index.js';
-import globalErrorHandler from './middlewares/error.middleware.js';
+import mongoose from "mongoose";
+import routes from "./routes/index.js";
+import globalErrorHandler from "./middlewares/error.middleware.js";
+import { env } from "./config/env.js";
 import { transactionController } from "./modules/transaction/transaction.controller.js";
 
 const app: Application = express();
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin: (process.env.CLIENT_URL || "http://localhost:3000").replace(
+      /\/$/,
+      "",
+    ),
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 
+let connectPromise: Promise<typeof mongoose> | null = null;
+
+app.use("/api/v1", async (_req, _res, next) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      connectPromise ??= mongoose.connect(env.DATABASE_URL);
+      await connectPromise;
+    }
+    next();
+  } catch (err) {
+    connectPromise = null;
+    next(err);
+  }
+});
+
 app.post(
   "/api/v1/transactions/webhook",
   express.raw({ type: "application/json" }),
-  transactionController.handleWebhook
+  transactionController.handleWebhook,
 );
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // API Routes
-app.use('/api/v1', routes);
+app.use("/api/v1", routes);
 
-app.get("/", (req:Request, res:Response) => {
+app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     message: "Express TypeScript API is running",
@@ -34,10 +54,10 @@ app.get("/", (req:Request, res:Response) => {
 });
 
 // 404 Handler
-app.use((req, res) => {
+app.use((_req, res) => {
   res.status(404).json({
     success: false,
-    message: 'API route not found',
+    message: "API route not found",
   });
 });
 
