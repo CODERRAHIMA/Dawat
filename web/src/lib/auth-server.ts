@@ -3,10 +3,14 @@ import { headers } from "next/headers";
 
 export async function getServerAuthHeaders(): Promise<Record<string, string>> {
   const reqHeaders = await headers();
-  const baseUrl =
+  const host = reqHeaders.get("x-forwarded-host") || reqHeaders.get("host");
+  const proto = reqHeaders.get("x-forwarded-proto") || "https";
+
+  const baseUrl = (
     process.env.BETTER_AUTH_URL ||
     process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
-    "http://localhost:3000";
+    (host ? `${proto}://${host}` : "http://localhost:3000")
+  ).replace(/\/$/, "");
 
   const res = await fetch(`${baseUrl}/api/auth/token`, {
     headers: {

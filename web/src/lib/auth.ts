@@ -6,7 +6,19 @@ import { jwt } from "better-auth/plugins";
 const client = new MongoClient(process.env.DATABASE_URL as string);
 const db = client.db("dawatDB");
 
+const baseURL = (
+  process.env.BETTER_AUTH_URL ||
+  process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
+  "http://localhost:3000"
+).replace(/\/$/, "");
+
 export const auth = betterAuth({
+  baseURL,
+  trustedOrigins: [
+    "http://localhost:3000",
+    "https://vercel.app",
+    baseURL,
+  ],
   emailAndPassword: {
     enabled: true,
   },
@@ -43,7 +55,7 @@ export const auth = betterAuth({
       trustedProviders: ["google"],
     },
   },
-  
+
   database: mongodbAdapter(db, {
     client,
   }),
