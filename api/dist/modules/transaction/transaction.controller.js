@@ -20,22 +20,22 @@ const createCheckout = async (req, res) => {
             });
         }
         const data = await transactionService.createCheckoutSession(bookingId, customerId);
-        res.status(200).json({ success: true, data });
+        return res.status(200).json({ success: true, data });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const verifySession = async (req, res) => {
     try {
         const sessionId = String(req.body?.sessionId ?? "").trim();
         const data = await transactionService.verifyCheckoutSession(sessionId, req.user);
-        res.status(200).json({ success: true, data });
+        return res.status(200).json({ success: true, data });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const handleWebhook = async (req, res) => {
@@ -48,11 +48,11 @@ const handleWebhook = async (req, res) => {
             });
         }
         const data = await transactionService.handleStripeWebhook(req.body, signature);
-        res.status(200).json({ success: true, data });
+        return res.status(200).json({ success: true, data });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const getCustomerTransactions = async (req, res) => {
@@ -65,11 +65,11 @@ const getCustomerTransactions = async (req, res) => {
             });
         }
         const data = await transactionService.getCustomerTransactions(requestedCustomerId);
-        res.status(200).json({ success: true, data });
+        return res.status(200).json({ success: true, data });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const getManagerTransactions = async (req, res) => {

@@ -24,7 +24,7 @@ const createCategory = async (req, res) => {
             image: image.trim(),
             icon: icon?.trim() || "utensils",
         });
-        res.status(201).json({ success: true, data: result });
+        return res.status(201).json({ success: true, data: result });
     }
     catch (err) {
         if (err?.message === "CATEGORY_EXISTS" || err?.code === 11000) {
@@ -33,7 +33,7 @@ const createCategory = async (req, res) => {
                 message: "Category with this name already exists.",
             });
         }
-        res.status(500).json({ success: false, message: "Failed to create category" });
+        return res.status(500).json({ success: false, message: "Failed to create category" });
     }
 };
 const updateCategory = async (req, res) => {
@@ -49,7 +49,7 @@ const updateCategory = async (req, res) => {
         if (!result) {
             return res.status(404).json({ success: false, message: "Category not found" });
         }
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         if (err?.code === 11000) {
@@ -58,7 +58,7 @@ const updateCategory = async (req, res) => {
                 message: "Category with this name already exists.",
             });
         }
-        res.status(500).json({ success: false, message: "Failed to update category" });
+        return res.status(500).json({ success: false, message: "Failed to update category" });
     }
 };
 const deleteCategory = async (req, res) => {
@@ -74,7 +74,7 @@ const deleteCategory = async (req, res) => {
         if (!result) {
             return res.status(404).json({ success: false, message: "Category not found" });
         }
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         if (err?.message === "CATEGORY_IN_USE") {
@@ -83,7 +83,7 @@ const deleteCategory = async (req, res) => {
                 message: "Cannot delete a category that is used by existing packages.",
             });
         }
-        res.status(500).json({ success: false, message: "Failed to delete category" });
+        return res.status(500).json({ success: false, message: "Failed to delete category" });
     }
 };
 export const CategoryController = {

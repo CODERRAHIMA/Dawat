@@ -29,11 +29,11 @@ const createBooking = async (req, res) => {
             ...body,
             customerId,
         });
-        res.status(201).json({ success: true, data: result });
+        return res.status(201).json({ success: true, data: result });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const getManagerBookings = async (req, res) => {
@@ -47,11 +47,11 @@ const getManagerBookings = async (req, res) => {
         }
         const status = typeof req.query.status === "string" ? req.query.status : undefined;
         const result = await bookingService.getBookingsByManager(requestedManagerId, status);
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const getCustomerBookings = async (req, res) => {
@@ -64,21 +64,21 @@ const getCustomerBookings = async (req, res) => {
             });
         }
         const result = await bookingService.getBookingsByCustomer(requestedCustomerId);
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const getAllBookingsForAdmin = async (_req, res) => {
     try {
         const result = await bookingService.getAllBookingsForAdmin();
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const updateBookingStatus = async (req, res) => {
@@ -91,11 +91,11 @@ const updateBookingStatus = async (req, res) => {
                 message: "Booking not found.",
             });
         }
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const cancelBooking = async (req, res) => {
@@ -107,11 +107,11 @@ const cancelBooking = async (req, res) => {
                 message: "Booking not found.",
             });
         }
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 const moderateBookingByAdmin = async (req, res) => {
@@ -123,11 +123,11 @@ const moderateBookingByAdmin = async (req, res) => {
                 message: "Booking not found.",
             });
         }
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch (err) {
         const { statusCode, message } = getErrorMeta(err);
-        res.status(statusCode).json({ success: false, message });
+        return res.status(statusCode).json({ success: false, message });
     }
 };
 export const bookingController = {

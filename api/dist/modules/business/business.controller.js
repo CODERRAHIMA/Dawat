@@ -2,7 +2,7 @@ import { businessService } from "./business.service.js";
 const getAllBusinesses = async (_req, res) => {
     try {
         const result = await businessService.getAllBusinesses();
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             data: result,
         });
@@ -39,7 +39,7 @@ const updateBusinessStatus = async (req, res) => {
             ? err.statusCode
             : 500;
         const message = err instanceof Error ? err.message : "Failed to update business status.";
-        res.status(statusCode).json({
+        return res.status(statusCode).json({
             success: false,
             message,
         });
@@ -55,10 +55,10 @@ const getBusinessByManagerId = async (req, res) => {
             });
         }
         const result = await businessService.getBusinessByManagerId(requestedManagerId);
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to load business profile.",
         });
@@ -85,10 +85,10 @@ const upsertBusinessByManagerId = async (req, res) => {
             });
         }
         const result = await businessService.upsertBusinessByManagerId(requestedManagerId, { businessName, description, phone, email, address, logo });
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to save business profile.",
         });

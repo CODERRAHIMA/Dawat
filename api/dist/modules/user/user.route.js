@@ -26,10 +26,10 @@ router.get("/", requireRole("ADMIN"), async (_req, res) => {
         })
             .sort({ createdAt: -1 })
             .toArray();
-        res.status(200).json({ success: true, data: users });
+        return res.status(200).json({ success: true, data: users });
     }
     catch {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to load users.",
         });
@@ -66,10 +66,10 @@ router.patch("/:id/role", requireRole("ADMIN"), async (req, res) => {
                 message: "User not found.",
             });
         }
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to update user role.",
         });
@@ -111,10 +111,10 @@ router.get("/:id/profile", async (req, res) => {
                 message: "User not found.",
             });
         }
-        res.status(200).json({ success: true, data: user });
+        return res.status(200).json({ success: true, data: user });
     }
     catch {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to load profile.",
         });
@@ -178,10 +178,10 @@ router.patch("/:id/profile", async (req, res) => {
                 message: "User not found.",
             });
         }
-        res.status(200).json({ success: true, data: result });
+        return res.status(200).json({ success: true, data: result });
     }
     catch {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to update profile.",
         });

@@ -9,7 +9,7 @@ const getAllBusinesses = async (_req: Request, res: Response) => {
       data: result,
     });
   } catch {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to load catering managers.",
     });
@@ -33,7 +33,7 @@ const updateBusinessStatus = async (req: Request, res: Response) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: result,
     });

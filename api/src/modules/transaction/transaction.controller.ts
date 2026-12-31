@@ -106,10 +106,10 @@ const getManagerTransactions = async (req: Request, res: Response) => {
     const data = await transactionService.getManagerTransactions(
       requestedManagerId,
     );
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     const { statusCode, message } = getErrorMeta(err);
-    res.status(statusCode).json({ success: false, message });
+    return res.status(statusCode).json({ success: false, message });
   }
 };
 
