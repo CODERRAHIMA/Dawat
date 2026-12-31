@@ -72,7 +72,7 @@ router.post("/chat", async (req: Request, res: Response) => {
       .slice(-8);
 
     const data = await assistantService.askDawatAssistant(message, history);
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     const statusCode =
       typeof err === "object" &&
@@ -83,7 +83,7 @@ router.post("/chat", async (req: Request, res: Response) => {
         : 500;
     const message =
       err instanceof Error ? err.message : "Dawat Assistant is unavailable.";
-    res.status(statusCode).json({ success: false, message });
+    return res.status(statusCode).json({ success: false, message });
   }
 });
 

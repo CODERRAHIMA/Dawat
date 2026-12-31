@@ -31,10 +31,10 @@ const createCheckout = async (req: Request, res: Response) => {
       bookingId,
       customerId,
     );
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     const { statusCode, message } = getErrorMeta(err);
-    res.status(statusCode).json({ success: false, message });
+    return res.status(statusCode).json({ success: false, message });
   }
 };
 
@@ -45,10 +45,10 @@ const verifySession = async (req: Request, res: Response) => {
       sessionId,
       req.user!,
     );
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     const { statusCode, message } = getErrorMeta(err);
-    res.status(statusCode).json({ success: false, message });
+    return res.status(statusCode).json({ success: false, message });
   }
 };
 
@@ -66,10 +66,10 @@ const handleWebhook = async (req: Request, res: Response) => {
       req.body,
       signature,
     );
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     const { statusCode, message } = getErrorMeta(err);
-    res.status(statusCode).json({ success: false, message });
+    return res.status(statusCode).json({ success: false, message });
   }
 };
 
@@ -86,10 +86,10 @@ const getCustomerTransactions = async (req: Request, res: Response) => {
     const data = await transactionService.getCustomerTransactions(
       requestedCustomerId,
     );
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch (err) {
     const { statusCode, message } = getErrorMeta(err);
-    res.status(statusCode).json({ success: false, message });
+    return res.status(statusCode).json({ success: false, message });
   }
 };
 

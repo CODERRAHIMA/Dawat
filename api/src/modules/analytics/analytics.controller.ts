@@ -18,9 +18,9 @@ const getCustomerOverview = async (req: Request, res: Response) => {
       });
     }
     const data = await analyticsService.getCustomerOverview(customerId);
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to load customer overview analytics.",
     });
@@ -43,9 +43,9 @@ const getManagerOverview = async (req: Request, res: Response) => {
       });
     }
     const data = await analyticsService.getManagerOverview(managerId);
-    res.status(200).json({ success: true, data });
+    return res.status(200).json({ success: true, data });
   } catch {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to load manager overview analytics.",
     });
