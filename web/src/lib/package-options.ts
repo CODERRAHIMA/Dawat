@@ -7,6 +7,46 @@ export const categoryOptions = [
   { label: "Family Gathering", value: "Family Gathering" },
 ] as const;
 
+export type CategoryOption = {
+  label: string;
+  value: string;
+};
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  "http://localhost:8080/api/v1";
+
+export async function fetchCategoryOptions(
+  includeAll = false,
+): Promise<CategoryOption[]> {
+  const fallback: CategoryOption[] = categoryOptions
+    .filter((opt) => includeAll || opt.value !== "all")
+    .map((opt) => ({ label: opt.label, value: opt.value }));
+
+  try {
+    const res = await fetch(`${API_BASE}/categories`, { cache: "no-store" });
+    if (!res.ok) return fallback;
+
+    const json = await res.json();
+    const rows: { name?: string }[] = Array.isArray(json?.data)
+      ? json.data
+      : [];
+
+    const dynamic = rows
+      .map((row) => String(row.name ?? "").trim())
+      .filter(Boolean)
+      .map((name) => ({ label: name, value: name }));
+
+    if (dynamic.length === 0) return fallback;
+
+    return includeAll
+      ? [{ label: "All", value: "all" }, ...dynamic]
+      : dynamic;
+  } catch {
+    return fallback;
+  }
+}
+
 export const priceRangeOptions = [
   { label: "Any Price", value: "all", min: 0, max: Infinity },
   { label: "Under ৳500", value: "0-500", min: 0, max: 499 },

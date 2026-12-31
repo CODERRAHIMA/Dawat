@@ -16,8 +16,10 @@ import {
 
 import {
   categoryOptions,
+  fetchCategoryOptions,
   priceRangeOptions,
   sortOptions,
+  type CategoryOption,
 } from "@/lib/package-options";
 
 type Option = {
@@ -91,6 +93,23 @@ export default function PackageFilters({ total }: { total: number | null }) {
 
   const [search, setSearch] = useState(searchParams.get("q") ?? "");
 
+const [liveCategories, setLiveCategories] = useState<CategoryOption[]>(() =>
+  categoryOptions.map((opt) => ({ label: opt.label, value: opt.value })),
+);
+
+useEffect(() => {
+  let active = true;
+  void fetchCategoryOptions(true).then((items) => {
+    if (active && items.length > 0) {
+      setLiveCategories(items);
+    }
+  });
+  return () => {
+    active = false;
+  };
+}, []);
+
+
   // Get current filter value from URL
   const pick = (
     key: FilterKey,
@@ -104,7 +123,7 @@ export default function PackageFilters({ total }: { total: number | null }) {
       : fallback;
   };
 
-  const category = pick("category", categoryOptions, "all");
+  const category = pick("category", liveCategories, "all");
   const price = pick("price", priceRangeOptions, "all");
   const sort = pick("sort", sortOptions, "default");
 
@@ -192,7 +211,7 @@ export default function PackageFilters({ total }: { total: number | null }) {
         <FilterSelect
           label="Category"
           value={category}
-          options={categoryOptions}
+          options={liveCategories}
           onChange={(value) => updateParams({ category: value })}
         />
 

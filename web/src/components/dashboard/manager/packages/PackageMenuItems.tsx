@@ -10,6 +10,14 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 
 import { foodCategoryOptions, type MenuItem } from "@/lib/package-options";
 import { uploadImageToImgBB } from "@/lib/upload-image";
@@ -105,28 +113,51 @@ export default function PackageMenuItems({
             />
           </div>
 
-          <div className="space-y-1.5">
+                    <div className="space-y-1.5">
             <Label htmlFor="menu-cat" className="text-[#44382E]">
               Food Category
             </Label>
-            <select
-              id="menu-cat"
+            <Select
               value={menuDraft.category}
-              onChange={(e) =>
-                setMenuDraft((prev) => ({
-                  ...prev,
-                  category: e.target.value,
-                }))
-              }
-              className="h-10 w-full rounded-xl border border-[#E9DFD1] bg-white px-3 text-sm text-[#302821] outline-none focus:border-[#B77945]"
+              onValueChange={(nextValue) => {
+                if (nextValue !== null) {
+                  setMenuDraft((prev) => ({
+                    ...prev,
+                    category: nextValue,
+                  }));
+                }
+              }}
             >
-              {foodCategoryOptions.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                id="menu-cat"
+                aria-label="Food Category"
+                className="h-10! w-full cursor-pointer justify-between rounded-xl border-[#E9DFD1] bg-white px-3.5 text-sm shadow-none transition-colors hover:border-[#D5C3AC] focus-visible:border-[#B77945] focus-visible:ring-[#B77945]/20"
+              >
+                <SelectValue className="truncate font-medium text-[#302821]">
+                  {menuDraft.category}
+                </SelectValue>
+              </SelectTrigger>
+
+              <SelectContent
+                side="bottom"
+                align="start"
+                sideOffset={6}
+                alignItemWithTrigger={false}
+                className="min-w-[var(--anchor-width)] rounded-xl border-[#E9DFD1] bg-[#FFFCF7] p-1.5 shadow-[0_12px_32px_rgba(48,40,33,0.12)]"
+              >
+                {foodCategoryOptions.map((cat) => (
+                  <SelectItem
+                    key={cat}
+                    value={cat}
+                    className="cursor-pointer rounded-lg py-2 text-sm text-[#302821] focus:bg-[#F5EBDD] focus:text-[#302821] data-[highlighted]:bg-[#F5EBDD]! data-[highlighted]:text-[#302821]! data-[selected]:font-semibold data-[selected]:text-[#8F5A2C] data-[state=checked]:font-semibold data-[state=checked]:text-[#8F5A2C]"
+                  >
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
