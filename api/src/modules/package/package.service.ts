@@ -418,6 +418,12 @@ const updatePackage = async (id: string, payload: UpdatePackageInput) => {
 
 // Delete a catering package belonging to the manager
 const deletePackage = async (id: string, email: string) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw Object.assign(new Error("Invalid package ID."), {
+      statusCode: 400,
+    });
+  }
+
   const normalizedEmail = email.toLowerCase().trim();
 
   const business = await Business.findOne({ email: normalizedEmail })
@@ -431,18 +437,29 @@ const deletePackage = async (id: string, email: string) => {
     );
   }
 
-  const deleted = await Package.findOneAndDelete({
+  const existing = await Package.findOne({
     _id: id,
     businessId: business._id,
-  }).lean();
+  });
 
-  if (!deleted) {
+  if (!existing) {
     throw Object.assign(new Error("Package not found."), {
       statusCode: 404,
     });
   }
 
-  return deleted;
+  const linkedBookings = await Booking.countDocuments({ packageId: id });
+  if (linkedBookings > 0) {
+    throw Object.assign(
+      new Error(
+        "Cannot delete a package that has existing bookings. Mark it unavailable instead.",
+      ),
+      { statusCode: 400 },
+    );
+  }
+
+  await existing.deleteOne();
+  return existing.toObject();
 };
 
 // Admin: get all packages across every manager (published, hidden, and draft)

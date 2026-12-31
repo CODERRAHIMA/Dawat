@@ -84,7 +84,9 @@ export default function DeletePackageDialog({
           <DialogDescription className="text-sm text-[#6F655B]">
             Are you sure you want to delete{" "}
             <span className="font-semibold text-[#302821]">{pkg?.name}</span>?
-            This will also remove all included menu items.
+            This will also remove all included menu items. Packages with
+            existing bookings cannot be deleted and should be marked unavailable
+            instead.
           </DialogDescription>
         </DialogHeader>
 

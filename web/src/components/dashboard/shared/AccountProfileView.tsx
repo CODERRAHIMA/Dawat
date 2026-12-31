@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAuthHeaders, useSession } from "@/lib/auth-client";
+import { authClient, getAuthHeaders, useSession } from "@/lib/auth-client";
 import PersonalInfoForm, {
   type PersonalInfoPayload,
 } from "@/components/dashboard/manager/profile/PersonalInfoForm";
@@ -114,11 +114,18 @@ export default function AccountProfileView({
       if (json?.data) {
         setStoredProfile(json.data);
       }
-      await refetchSession();
+
+      await authClient.updateUser({
+        name: payload.name,
+        image: payload.image,
+      });
+      await refetchSession({ query: { disableCookieCache: true } });
+
       setNotice({
         type: "success",
         text: "Profile updated successfully.",
       });
+      window.location.reload();
     } catch {
       setNotice({
         type: "error",

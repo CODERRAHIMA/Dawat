@@ -8,6 +8,7 @@ import { BookingRoutes } from "../modules/booking/booking.route.js";
 import { TransactionRoutes } from "../modules/transaction/transaction.route.js";
 import { AnalyticsRoutes } from "../modules/analytics/analytics.route.js";
 import { AssistantRoutes } from "../modules/assistant/assistant.route.js";
+import { ReviewRoutes } from "../modules/review/review.route.js";
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use("/bookings", BookingRoutes);
 router.use("/transactions", TransactionRoutes);
 router.use("/analytics", AnalyticsRoutes);
 router.use("/assistant", AssistantRoutes);
+router.use("/reviews", ReviewRoutes);
 
 export default router;

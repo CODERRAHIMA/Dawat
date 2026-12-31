@@ -3,6 +3,7 @@ import WhyChooseDawat from "@/components/home/WhyChooseDawat";
 import CateringCategories from "@/components/home/CateringCategories";
 import FeaturedPackages from "@/components/home/FeaturedPackages";
 import HowItWorks from "@/components/home/HowItWorks";
+import Testimonials from "@/components/home/Testimonials";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
       <CateringCategories />
       <FeaturedPackages />
       <HowItWorks />
+      <Testimonials />
     </>
   );
 }

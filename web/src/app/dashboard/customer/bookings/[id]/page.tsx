@@ -21,6 +21,7 @@ import {
   type BookingItem,
   type BookingStatus,
 } from "@/components/dashboard/manager/bookings/booking.constants";
+import BookingReviewCard from "@/components/dashboard/customer/bookings/BookingReviewCard";
 
 interface IncludedMenuItem {
   _id?: string;
@@ -385,6 +386,10 @@ export default function CustomerBookingDetailsPage() {
           )}
         </div>
       </div>
+
+      {booking.status === "COMPLETED" && (
+        <BookingReviewCard bookingId={booking._id} />
+      )}
 
       <CancelBookingDialog
         booking={showCancel ? booking : null}

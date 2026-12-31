@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Building2, User } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getAuthHeaders, useSession } from "@/lib/auth-client";
+import { authClient, getAuthHeaders, useSession } from "@/lib/auth-client";
 import BusinessProfileForm from "@/components/dashboard/manager/profile/BusinessProfileForm";
 import PersonalInfoForm, {
   type PersonalInfoPayload,
@@ -107,7 +107,12 @@ export default function ManagerProfilePage() {
         return;
       }
 
-      await refetchSession();
+      await authClient.updateUser({
+        name: payload.name,
+        image: payload.image,
+      });
+      await refetchSession({ query: { disableCookieCache: true } });
+
       setNotice({
         type: "success",
         text: "Manager information updated successfully.",
