@@ -10,7 +10,7 @@ import {
   Clock,
   Wallet,
 } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import PackageStats, {
   type StatCardItem,
 } from "@/components/dashboard/PackageStats";
@@ -60,9 +60,11 @@ export default function CustomerOverviewPage() {
 
     const loadOverview = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(
           `${API_BASE}/analytics/customer/${customerId}`,
           {
+            headers: { ...authHeaders },
             cache: "no-store",
           },
         );

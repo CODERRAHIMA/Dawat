@@ -83,7 +83,23 @@ const getMyPackages = async (
   next: NextFunction,
 ) => {
   try {
-    const email = asString(req.query.email);
+    const requestedEmail = asString(req.query.email)?.toLowerCase();
+    const userEmail = req.user!.email?.toLowerCase();
+
+    if (
+      req.user!.role !== "ADMIN" &&
+      requestedEmail &&
+      userEmail &&
+      requestedEmail !== userEmail
+    ) {
+      res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own packages",
+      });
+      return;
+    }
+
+    const email = req.user!.role === "ADMIN" ? (requestedEmail ?? userEmail) : userEmail;
 
     if (!email) {
       res.status(400).json({
@@ -150,10 +166,17 @@ const createPackage = async (
       return;
     }
 
-    const data = await packageService.createPackage({
-      ...req.body,
-      category,
-    });
+    const payload =
+      req.user!.role === "ADMIN"
+        ? { ...req.body, category }
+        : {
+            ...req.body,
+            category,
+            managerId: req.user!.id,
+            email: req.user!.email ?? req.body?.email,
+          };
+
+    const data = await packageService.createPackage(payload);
 
     res.status(201).json({
       success: true,
@@ -200,7 +223,16 @@ const updatePackage = async (
       return;
     }
 
-    const data = await packageService.updatePackage(id as string, req.body);
+    const payload =
+      req.user!.role === "ADMIN"
+        ? req.body
+        : {
+            ...req.body,
+            managerId: req.user!.id,
+            email: req.user!.email ?? req.body?.email,
+          };
+
+    const data = await packageService.updatePackage(id as string, payload);
 
     res.status(200).json({
       success: true,
@@ -238,7 +270,25 @@ const deletePackage = async (
 ) => {
   try {
     const { id } = req.params;
-    const email = asString(req.query.email) ?? asString(req.body?.email);
+    const requestedEmail = (
+      asString(req.query.email) ?? asString(req.body?.email)
+    )?.toLowerCase();
+    const userEmail = req.user!.email?.toLowerCase();
+
+    if (
+      req.user!.role !== "ADMIN" &&
+      requestedEmail &&
+      userEmail &&
+      requestedEmail !== userEmail
+    ) {
+      res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only delete your own packages",
+      });
+      return;
+    }
+
+    const email = req.user!.role === "ADMIN" ? (requestedEmail ?? userEmail) : userEmail;
 
     if (!email) {
       res.status(400).json({

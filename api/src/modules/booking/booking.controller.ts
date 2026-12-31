@@ -18,9 +18,10 @@ function getErrorMeta(err: unknown) {
 const createBooking = async (req: Request, res: Response) => {
   try {
     const body = req.body ?? {};
+    const customerId = req.user!.id;
+
     if (
       !body.packageId ||
-      !body.customerId ||
       !body.customerName?.trim() ||
       !body.customerEmail?.trim() ||
       !body.customerPhone?.trim() ||
@@ -34,7 +35,10 @@ const createBooking = async (req: Request, res: Response) => {
       });
     }
 
-    const result = await bookingService.createBooking(body);
+    const result = await bookingService.createBooking({
+      ...body,
+      customerId,
+    });
     res.status(201).json({ success: true, data: result });
   } catch (err) {
     const { statusCode, message } = getErrorMeta(err);
@@ -44,10 +48,18 @@ const createBooking = async (req: Request, res: Response) => {
 
 const getManagerBookings = async (req: Request, res: Response) => {
   try {
+    const requestedManagerId = String(req.params.managerId);
+    if (req.user!.role !== "ADMIN" && requestedManagerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own bookings.",
+      });
+    }
+
     const status =
       typeof req.query.status === "string" ? req.query.status : undefined;
     const result = await bookingService.getBookingsByManager(
-      String(req.params.managerId),
+      requestedManagerId,
       status
     );
     res.status(200).json({ success: true, data: result });
@@ -59,8 +71,16 @@ const getManagerBookings = async (req: Request, res: Response) => {
 
 const getCustomerBookings = async (req: Request, res: Response) => {
   try {
+    const requestedCustomerId = String(req.params.customerId);
+    if (req.user!.role !== "ADMIN" && requestedCustomerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own bookings.",
+      });
+    }
+
     const result = await bookingService.getBookingsByCustomer(
-      String(req.params.customerId)
+      requestedCustomerId
     );
     res.status(200).json({ success: true, data: result });
   } catch (err) {
@@ -84,7 +104,8 @@ const updateBookingStatus = async (req: Request, res: Response) => {
     const nextStatus = String(req.body?.status ?? "").trim() as BookingStatus;
     const result = await bookingService.updateBookingStatus(
       String(req.params.id),
-      nextStatus
+      nextStatus,
+      req.user!
     );
     if (!result) {
       return res.status(404).json({
@@ -101,10 +122,9 @@ const updateBookingStatus = async (req: Request, res: Response) => {
 
 const cancelBooking = async (req: Request, res: Response) => {
   try {
-    const customerId = String(req.body?.customerId ?? "").trim();
     const result = await bookingService.cancelPendingBooking(
       String(req.params.id),
-      customerId
+      req.user!.id
     );
     if (!result) {
       return res.status(404).json({

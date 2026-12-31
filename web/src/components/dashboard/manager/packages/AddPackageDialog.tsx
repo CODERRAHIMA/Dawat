@@ -19,6 +19,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { getAuthHeaders } from "@/lib/auth-client";
+
 import PackageBasicDetails from "./PackageBasicDetails";
 import PackageImages from "./PackageImages";
 import PackageMenuItems from "./PackageMenuItems";
@@ -43,7 +45,7 @@ export type CreatePackagePayload = {
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const packageCategoryOptions = categoryOptions.filter(
-  (option) => option.value !== "all"
+  (option) => option.value !== "all",
 );
 
 const EMPTY_MENU_ITEM: MenuItem = {
@@ -69,7 +71,7 @@ export default function AddPackageDialog({
   // Package details
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>(
-    packageCategoryOptions[0].value
+    packageCategoryOptions[0].value,
   );
   const [shortDescription, setShortDescription] = useState("");
   const [description, setDescription] = useState("");
@@ -166,9 +168,7 @@ export default function AddPackageDialog({
 
     if (editingMenuIndex !== null) {
       setMenuItems((prev) =>
-        prev.map((item, i) =>
-          i === editingMenuIndex ? cleanedItem : item
-        )
+        prev.map((item, i) => (i === editingMenuIndex ? cleanedItem : item)),
       );
 
       setEditingMenuIndex(null);
@@ -285,10 +285,12 @@ export default function AddPackageDialog({
     try {
       setSubmitting(true);
 
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_URL}/packages`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders,
         },
         body: JSON.stringify(payload),
       });
@@ -304,14 +306,14 @@ export default function AddPackageDialog({
       await onSuccess();
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : "Something went wrong."
+        err instanceof Error ? err.message : "Something went wrong.",
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-    return (
+  return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {

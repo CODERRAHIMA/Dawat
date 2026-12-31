@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import PersonalInfoForm, {
   type PersonalInfoPayload,
 } from "@/components/dashboard/manager/profile/PersonalInfoForm";
@@ -43,7 +43,7 @@ export default function AccountProfileView({
   const sessionImage = session?.user?.image ?? "/defaultProfile.jpg";
 
   const [storedProfile, setStoredProfile] = useState<StoredProfile | null>(
-    null
+    null,
   );
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -59,7 +59,9 @@ export default function AccountProfileView({
 
     const loadProfile = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/users/${userId}/profile`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
         const json = await res.json();
@@ -89,11 +91,16 @@ export default function AccountProfileView({
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/users/${userId}/profile`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify(payload),
       });
+
       const json = await res.json();
 
       if (!res.ok) {

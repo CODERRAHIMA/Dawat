@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import PackageStats, {
   type StatCardItem,
 } from "@/components/dashboard/PackageStats";
@@ -47,10 +47,15 @@ export default function ManagerPaymentsPage() {
 
     const loadPayments = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(
           `${API_BASE}/transactions/manager/${managerId}`,
-          { cache: "no-store" },
+          {
+            headers: { ...authHeaders },
+            cache: "no-store",
+          },
         );
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load payment records.");

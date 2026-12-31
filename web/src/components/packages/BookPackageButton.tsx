@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
@@ -59,22 +59,25 @@ export default function BookPackageButton({
   const [activeBookingPackageId, setActiveBookingPackageId] = useState<
     string | null
   >(null);
-  const [checkedCustomerId, setCheckedCustomerId] = useState<string | null>(null);
+  const [checkedCustomerId, setCheckedCustomerId] = useState<string | null>(
+    null,
+  );
   const [errorText, setErrorText] = useState<string | null>(null);
   const [submittedTotal, setSubmittedTotal] = useState<number | null>(null);
   const hasActiveBooking =
     Boolean(user?.id) &&
+    !isNonCustomer &&
     checkedCustomerId === user?.id &&
     activeBookingPackageId === packageId;
   const isCheckingBooking =
-    Boolean(user?.id) && checkedCustomerId !== user?.id;
+    Boolean(user?.id) && !isNonCustomer && checkedCustomerId !== user?.id;
 
   const parsedGuests = Number.parseInt(guestCount, 10) || 0;
   const estimatedTotal = parsedGuests > 0 ? parsedGuests * pricePerPerson : 0;
   const todayDate = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
-    if (!user?.id) {
+    if (!user?.id || isNonCustomer) {
       return;
     }
 
@@ -83,7 +86,9 @@ export default function BookPackageButton({
       setActiveBookingPackageId(null);
 
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/bookings/customer/${user.id}`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
         const json = await res.json();
@@ -126,7 +131,7 @@ export default function BookPackageButton({
     return () => {
       cancelled = true;
     };
-  }, [packageId, user?.id]);
+  }, [isNonCustomer, packageId, user?.id]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
@@ -165,9 +170,13 @@ export default function BookPackageButton({
     setIsSubmitting(true);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/bookings`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({
           packageId,
           customerId: user.id,
@@ -218,7 +227,7 @@ export default function BookPackageButton({
               ? "You already have an active booking for this package."
               : isCheckingBooking
                 ? "Checking your existing bookings..."
-            : undefined
+                : undefined
         }
         onClick={() => {
           if (isNonCustomer || hasActiveBooking || isCheckingBooking) return;

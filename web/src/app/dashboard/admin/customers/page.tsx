@@ -24,6 +24,7 @@ import {
   type PlatformUser,
   type UserRole,
 } from "@/components/dashboard/admin/customers/customer.constants";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 export default function ManageCustomersPage() {
   const [users, setUsers] = useState<PlatformUser[]>([]);
@@ -42,7 +43,12 @@ export default function ManageCustomersPage() {
 
   const reloadUsers = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/users`, { cache: "no-store" });
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch(`${API_BASE}/users`, {
+        headers: { ...authHeaders },
+        cache: "no-store",
+      });
+
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json?.message || "Failed to load users");
@@ -63,7 +69,12 @@ export default function ManageCustomersPage() {
 
     const loadInitial = async () => {
       try {
-        const res = await fetch(`${API_BASE}/users`, { cache: "no-store" });
+        const authHeaders = await getAuthHeaders();
+        const res = await fetch(`${API_BASE}/users`, {
+          headers: { ...authHeaders },
+          cache: "no-store",
+        });
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load users");
@@ -151,11 +162,16 @@ export default function ManageCustomersPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/users/${selectedUser._id}/role`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({ role: nextRole }),
       });
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -278,7 +294,7 @@ export default function ManageCustomersPage() {
                   </th>
                 </tr>
               </thead>
-                            <tbody className="divide-y divide-[#EFE8DB]">
+              <tbody className="divide-y divide-[#EFE8DB]">
                 {filteredUsers.map((user) => {
                   const role = normalizeRole(user.role);
                   return (

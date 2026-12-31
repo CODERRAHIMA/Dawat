@@ -33,6 +33,7 @@ import AdminDeletePackageDialog, {
 } from "@/components/dashboard/admin/packages/AdminDeletePackageDialog";
 import EditPackageDialog from "@/components/dashboard/manager/packages/EditPackageDialog";
 import type { ManagerPackage } from "@/lib/package-options";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 type AdminPackageTab = "ALL" | "PUBLISHED" | "HIDDEN" | "DRAFT";
 
@@ -70,9 +71,12 @@ export default function AdminPackagesPage() {
 
   const reloadPackages = useCallback(async () => {
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/packages/admin/all`, {
+        headers: { ...authHeaders },
         cache: "no-store",
       });
+
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json?.message || "Failed to load packages.");
@@ -93,9 +97,12 @@ export default function AdminPackagesPage() {
 
     const loadInitial = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/packages/admin/all`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load packages.");
@@ -195,11 +202,16 @@ export default function AdminPackagesPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/packages/${pkg._id}/visibility`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({ isActive: nextActive }),
       });
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -236,11 +248,16 @@ export default function AdminPackagesPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/packages/${pkg._id}/visibility`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({ status: nextStatus }),
       });
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -277,9 +294,12 @@ export default function AdminPackagesPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/packages/admin/${deletingPkg._id}`, {
         method: "DELETE",
+        headers: { ...authHeaders },
       });
+
       const json = await res.json();
 
       if (!res.ok) {

@@ -53,7 +53,7 @@ export default function TransactionDetailsDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="border-[#E9DFD1] bg-[#FFFCF7] sm:max-w-lg">
+      <DialogContent className="border-[#E9DFD1] bg-[#FFFCF7] sm:max-w-xl">
         {transaction && (
           <>
             <DialogHeader>

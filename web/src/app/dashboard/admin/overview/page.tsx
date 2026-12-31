@@ -20,6 +20,7 @@ import RevenueAreaChartCard, {
 } from "@/components/dashboard/shared/RevenueAreaChartCard";
 import StatusDonutChartCard from "@/components/dashboard/shared/StatusDonutChartCard";
 import { API_BASE } from "@/components/dashboard/manager/bookings/booking.constants";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 interface AdminOverviewData {
   summary: {
@@ -58,9 +59,12 @@ export default function AdminOverviewPage() {
 
     const loadOverview = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/analytics/admin`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load admin overview.");
@@ -279,7 +283,7 @@ export default function AdminOverviewPage() {
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-                    {isLoading ? (
+          {isLoading ? (
             <div className="p-4">
               <div className="h-24 animate-pulse rounded-xl bg-[#EFE8DB]" />
             </div>

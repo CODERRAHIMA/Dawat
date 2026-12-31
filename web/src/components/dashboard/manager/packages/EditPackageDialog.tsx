@@ -18,6 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { getAuthHeaders } from "@/lib/auth-client";
+
 import PackageBasicDetails from "./PackageBasicDetails";
 import PackageImages from "./PackageImages";
 import PackageMenuItems from "./PackageMenuItems";
@@ -240,10 +242,12 @@ export default function EditPackageDialog({
     try {
       setSubmitting(true);
 
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_URL}/packages/${pkg._id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders,
         },
         body: JSON.stringify({
           email,
@@ -279,7 +283,7 @@ export default function EditPackageDialog({
     }
   };
 
-    return (
+  return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
@@ -294,7 +298,8 @@ export default function EditPackageDialog({
             Edit Catering Package
           </DialogTitle>
           <DialogDescription className="text-sm text-[#6F655B]">
-            Update package details, photos, availability, and included menu items.
+            Update package details, photos, availability, and included menu
+            items.
           </DialogDescription>
         </DialogHeader>
 

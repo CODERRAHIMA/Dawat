@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -41,10 +42,12 @@ export default function DeletePackageDialog({
       setDeleting(true);
       setError(null);
 
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(
         `${API_URL}/packages/${pkg._id}?email=${encodeURIComponent(email)}`,
         {
           method: "DELETE",
+          headers: { ...authHeaders },
         },
       );
 
@@ -57,9 +60,7 @@ export default function DeletePackageDialog({
       onOpenChange(false);
       await onSuccess();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong.",
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setDeleting(false);
     }

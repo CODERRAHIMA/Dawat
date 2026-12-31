@@ -14,7 +14,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import CancelBookingDialog from "@/components/dashboard/customer/bookings/CancelBookingDialog";
 import {
   API_BASE,
@@ -62,7 +62,9 @@ export default function CustomerBookingDetailsPage() {
 
     const loadBooking = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/bookings/customer/${customerId}`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
         const json = await res.json();
@@ -70,9 +72,12 @@ export default function CustomerBookingDetailsPage() {
         const found = list.find((item) => item._id === bookingId) ?? null;
 
         if (found?.packageId) {
-          const pkgRes = await fetch(`${API_BASE}/packages/${found.packageId}`, {
-            cache: "no-store",
-          });
+          const pkgRes = await fetch(
+            `${API_BASE}/packages/${found.packageId}`,
+            {
+              cache: "no-store",
+            },
+          );
           const pkgJson = await pkgRes.json();
 
           if (!cancelled) {
@@ -110,14 +115,19 @@ export default function CustomerBookingDetailsPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/transactions/checkout`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({
           bookingId: booking._id,
           customerId,
         }),
       });
+
       const json = await res.json();
       if (!res.ok || !json?.data?.checkoutUrl) {
         setNotice({
@@ -143,9 +153,13 @@ export default function CustomerBookingDetailsPage() {
     setCancelError(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/bookings/${booking._id}/cancel`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({ customerId }),
       });
       const json = await res.json();
@@ -180,9 +194,7 @@ export default function CustomerBookingDetailsPage() {
         <p className="font-serif text-xl font-bold text-[#302821]">
           Booking not found
         </p>
-        <Button
-          className="mt-4 bg-[#B77945] text-white hover:bg-[#98663A]"
-        >
+        <Button className="mt-4 bg-[#B77945] text-white hover:bg-[#98663A]">
           <Link href="/dashboard/customer/bookings">Back to My Bookings</Link>
         </Button>
       </div>
@@ -316,7 +328,7 @@ export default function CustomerBookingDetailsPage() {
               ৳{booking.totalAmount.toLocaleString("en-US")}
             </span>
           </div>
-                    {booking.specialNotes && (
+          {booking.specialNotes && (
             <p className="rounded-xl bg-[#F5EBDD]/50 px-3.5 py-2.5 text-xs text-[#6F655B]">
               <span className="font-semibold text-[#302821]">
                 Special Notes:{" "}

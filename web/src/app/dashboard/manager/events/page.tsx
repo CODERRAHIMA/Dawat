@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import PackageStats, {
   type StatCardItem,
 } from "@/components/dashboard/PackageStats";
@@ -51,10 +51,12 @@ export default function ManagerConfirmedEventsPage() {
   const reloadEvents = useCallback(async () => {
     if (!managerId) return;
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(
         `${API_BASE}/bookings/manager/${managerId}?status=ALL`,
-        { cache: "no-store" },
+        { headers: { ...authHeaders }, cache: "no-store" },
       );
+
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json?.message || "Failed to load confirmed events.");
@@ -81,10 +83,12 @@ export default function ManagerConfirmedEventsPage() {
 
     const loadInitial = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(
           `${API_BASE}/bookings/manager/${managerId}?status=ALL`,
-          { cache: "no-store" },
+          { headers: { ...authHeaders }, cache: "no-store" },
         );
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load confirmed events.");
@@ -168,11 +172,16 @@ export default function ManagerConfirmedEventsPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/bookings/${bookingId}/status`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({ status: nextStatus }),
       });
+
       const json = await res.json();
 
       if (!res.ok) {

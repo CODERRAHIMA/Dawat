@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { API_BASE } from "@/components/dashboard/manager/bookings/booking.constants";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 export default function PaymentSuccessPage() {
   const [status, setStatus] = useState<"loading" | "paid" | "error">("loading");
@@ -26,11 +27,16 @@ export default function PaymentSuccessPage() {
       }
 
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/transactions/verify`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...authHeaders,
+          },
           body: JSON.stringify({ sessionId }),
         });
+
         const json = await res.json();
 
         if (!active) return;

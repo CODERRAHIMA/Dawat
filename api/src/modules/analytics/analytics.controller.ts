@@ -11,6 +11,12 @@ const getCustomerOverview = async (req: Request, res: Response) => {
         message: "customerId is required.",
       });
     }
+    if (req.user!.role !== "ADMIN" && customerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own analytics.",
+      });
+    }
     const data = await analyticsService.getCustomerOverview(customerId);
     res.status(200).json({ success: true, data });
   } catch {
@@ -28,6 +34,12 @@ const getManagerOverview = async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         message: "managerId is required.",
+      });
+    }
+    if (req.user!.role !== "ADMIN" && managerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own analytics.",
       });
     }
     const data = await analyticsService.getManagerOverview(managerId);

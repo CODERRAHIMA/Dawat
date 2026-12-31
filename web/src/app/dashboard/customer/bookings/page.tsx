@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ClipboardList, Clock, XCircle } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import PackageStats, {
   type StatCardItem,
 } from "@/components/dashboard/PackageStats";
@@ -41,21 +41,27 @@ export default function CustomerBookingsPage() {
   const reloadData = useCallback(async () => {
     if (!customerId) return;
     try {
+      const authHeaders = await getAuthHeaders();
       const [bookingsRes, txnRes] = await Promise.all([
         fetch(`${API_BASE}/bookings/customer/${customerId}`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         }),
         fetch(`${API_BASE}/transactions/customer/${customerId}`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         }),
       ]);
+
       const bookingsJson = await bookingsRes.json();
       if (!bookingsRes.ok) {
         throw new Error(
           bookingsJson?.message || "Failed to load your bookings.",
         );
       }
-      setAllBookings(Array.isArray(bookingsJson?.data) ? bookingsJson.data : []);
+      setAllBookings(
+        Array.isArray(bookingsJson?.data) ? bookingsJson.data : [],
+      );
       if (txnRes.ok) {
         const txnJson = await txnRes.json();
         setTransactions(Array.isArray(txnJson?.data) ? txnJson.data : []);
@@ -82,9 +88,13 @@ export default function CustomerBookingsPage() {
 
       if (paymentFlag === "success" && sessionId) {
         try {
+          const authHeaders = await getAuthHeaders();
           const res = await fetch(`${API_BASE}/transactions/verify`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...authHeaders,
+            },
             body: JSON.stringify({ sessionId }),
           });
           const json = await res.json();
@@ -190,11 +200,16 @@ export default function CustomerBookingsPage() {
     setPayingId(booking._id);
     setNotice(null);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/transactions/checkout`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({ bookingId: booking._id, customerId }),
       });
+
       const json = await res.json();
       if (!res.ok || !json?.data?.checkoutUrl) {
         setNotice({
@@ -219,14 +234,19 @@ export default function CustomerBookingsPage() {
     setIsCancelling(true);
     setCancelError(null);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(
         `${API_BASE}/bookings/${cancellingBooking._id}/cancel`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...authHeaders,
+          },
           body: JSON.stringify({ customerId }),
         },
       );
+
       const json = await res.json();
       if (!res.ok) {
         setCancelError(json?.message || "Could not cancel booking.");
@@ -296,7 +316,7 @@ export default function CustomerBookingsPage() {
         ))}
       </div>
 
-            {isSessionPending || isLoading ? (
+      {isSessionPending || isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, idx) => (
             <div

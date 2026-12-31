@@ -11,7 +11,7 @@ import {
   ReceiptText,
   Wallet,
 } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import PackageStats, {
   type StatCardItem,
 } from "@/components/dashboard/PackageStats";
@@ -65,9 +65,12 @@ export default function ManagerOverviewPage() {
 
     const loadOverview = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/analytics/manager/${managerId}`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load manager overview.");
@@ -277,7 +280,7 @@ export default function ManagerOverviewPage() {
               All completed events have been settled.
             </p>
           ) : (
-                        <div className="divide-y divide-[#EFE8DB]">
+            <div className="divide-y divide-[#EFE8DB]">
               {(data?.awaitingBookings ?? []).map((booking) => (
                 <div
                   key={booking._id}

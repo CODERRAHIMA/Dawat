@@ -2,13 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import {
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  Utensils,
-} from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Utensils } from "lucide-react";
 import CategoryFormModal from "@/components/dashboard/admin/categories/CategoryFormModal";
 import CategoryDeleteDialog from "@/components/dashboard/admin/categories/CategoryDeleteDialog";
 import {
@@ -17,6 +11,7 @@ import {
   type CategoryItem,
   type CategoryPayload,
 } from "@/components/dashboard/admin/categories/category.constants";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 export default function ManageCategoriesPage() {
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -40,7 +35,7 @@ export default function ManageCategoriesPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-    const reloadCategories = useCallback(async () => {
+  const reloadCategories = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/categories`, { cache: "no-store" });
       const json = await res.json();
@@ -63,7 +58,9 @@ export default function ManageCategoriesPage() {
 
     const loadInitial = async () => {
       try {
-        const res = await fetch(`${API_BASE}/categories`, { cache: "no-store" });
+        const res = await fetch(`${API_BASE}/categories`, {
+          cache: "no-store",
+        });
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load categories");
@@ -92,7 +89,6 @@ export default function ManageCategoriesPage() {
       active = false;
     };
   }, []);
-
 
   const filteredCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -127,11 +123,16 @@ export default function ManageCategoriesPage() {
         : `${API_BASE}/categories`;
       const method = editingCategory ? "PATCH" : "POST";
 
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify(payload),
       });
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -162,10 +163,15 @@ export default function ManageCategoriesPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(
         `${API_BASE}/categories/${deletingCategory._id}`,
-        { method: "DELETE" },
+        {
+          method: "DELETE",
+          headers: { ...authHeaders },
+        },
       );
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -269,7 +275,7 @@ export default function ManageCategoriesPage() {
             </p>
           </div>
         ) : (
-                    <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#EFE8DB] bg-[#F5EBDD]/60 text-xs uppercase tracking-wider text-[#6F655B]">

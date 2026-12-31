@@ -119,7 +119,10 @@ const createCheckoutSession = async (bookingId: string, customerId: string) => {
   };
 };
 
-const verifyCheckoutSession = async (sessionId: string) => {
+const verifyCheckoutSession = async (
+  sessionId: string,
+  actor?: { id: string; role: "ADMIN" | "MANAGER" | "CUSTOMER" },
+) => {
   const cleanSessionId = sessionId.trim();
   if (!cleanSessionId) {
     throw Object.assign(new Error("Stripe session ID is required."), {
@@ -127,15 +130,22 @@ const verifyCheckoutSession = async (sessionId: string) => {
     });
   }
 
-  const stripe = getStripeClient();
-  const session = await stripe.checkout.sessions.retrieve(cleanSessionId);
-
   const txn = await Transaction.findOne({ stripeSessionId: cleanSessionId });
   if (!txn) {
     throw Object.assign(new Error("Transaction record not found."), {
       statusCode: 404,
     });
   }
+
+  if (actor && actor.role !== "ADMIN" && txn.customerId !== actor.id) {
+    throw Object.assign(
+      new Error("Forbidden: you can only verify your own payment."),
+      { statusCode: 403 },
+    );
+  }
+
+  const stripe = getStripeClient();
+  const session = await stripe.checkout.sessions.retrieve(cleanSessionId);
 
   if (txn.status === "PAID") {
     return txn.toObject();
@@ -166,6 +176,7 @@ const verifyCheckoutSession = async (sessionId: string) => {
 
   return txn.toObject();
 };
+
 
 const handleStripeWebhook = async (rawBody: Buffer, signature: string) => {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();

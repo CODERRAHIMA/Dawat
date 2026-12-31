@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import type { ManagerPackage } from "@/lib/package-options";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -37,7 +37,6 @@ import PackageStats, {
   type StatCardItem,
 } from "@/components/dashboard/PackageStats";
 
-
 type TabType = "all" | "published" | "draft" | "unavailable";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -50,9 +49,11 @@ const tabs: { label: string; value: TabType }[] = [
 ];
 
 async function fetchPackages(email: string) {
+  const authHeaders = await getAuthHeaders();
   const response = await fetch(
     `${API_URL}/packages/my-packages?email=${encodeURIComponent(email)}`,
     {
+      headers: { ...authHeaders },
       cache: "no-store",
     },
   );
@@ -142,7 +143,7 @@ export default function ManagerPackages() {
     });
   }, [packages, activeTab]);
 
-    const packageStats: StatCardItem[] = useMemo(() => {
+  const packageStats: StatCardItem[] = useMemo(() => {
     const list = packages ?? [];
 
     return [
@@ -157,7 +158,7 @@ export default function ManagerPackages() {
       {
         title: "Published",
         value: list.filter(
-          (pkg) => pkg.status === "PUBLISHED" && pkg.isActive !== false
+          (pkg) => pkg.status === "PUBLISHED" && pkg.isActive !== false,
         ).length,
         description: "Currently available packages",
         icon: CheckCircle2,
@@ -175,7 +176,7 @@ export default function ManagerPackages() {
       {
         title: "Unavailable",
         value: list.filter(
-          (pkg) => pkg.status === "PUBLISHED" && pkg.isActive === false
+          (pkg) => pkg.status === "PUBLISHED" && pkg.isActive === false,
         ).length,
         description: "Currently hidden packages",
         icon: EyeOff,

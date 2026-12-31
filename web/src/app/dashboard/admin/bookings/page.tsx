@@ -34,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 type AdminBookingRow = Omit<BookingItem, "businessId"> & {
   businessId?:
@@ -170,9 +171,12 @@ export default function AdminBookingsPage() {
 
   const reloadBookings = useCallback(async () => {
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/bookings/admin/all`, {
+        headers: { ...authHeaders },
         cache: "no-store",
       });
+
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json?.message || "Failed to load platform bookings.");
@@ -196,9 +200,12 @@ export default function AdminBookingsPage() {
 
     const loadInitial = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/bookings/admin/all`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load platform bookings.");

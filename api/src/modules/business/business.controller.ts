@@ -18,10 +18,13 @@ const getAllBusinesses = async (_req: Request, res: Response) => {
 
 const updateBusinessStatus = async (req: Request, res: Response) => {
   try {
-    const result = await businessService.updateBusinessStatus(req.params.id as string, {
-      isActive: req.body?.isActive,
-      approvalStatus: req.body?.approvalStatus,
-    });
+    const result = await businessService.updateBusinessStatus(
+      req.params.id as string,
+      {
+        isActive: req.body?.isActive,
+        approvalStatus: req.body?.approvalStatus,
+      }
+    );
 
     if (!result) {
       return res.status(404).json({
@@ -55,8 +58,16 @@ const updateBusinessStatus = async (req: Request, res: Response) => {
 
 const getBusinessByManagerId = async (req: Request, res: Response) => {
   try {
+    const requestedManagerId = String(req.params.managerId);
+    if (req.user!.role !== "ADMIN" && requestedManagerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own business profile.",
+      });
+    }
+
     const result = await businessService.getBusinessByManagerId(
-      req.params.managerId as string
+      requestedManagerId
     );
     res.status(200).json({ success: true, data: result });
   } catch {
@@ -69,6 +80,14 @@ const getBusinessByManagerId = async (req: Request, res: Response) => {
 
 const upsertBusinessByManagerId = async (req: Request, res: Response) => {
   try {
+    const requestedManagerId = String(req.params.managerId);
+    if (req.user!.role !== "ADMIN" && requestedManagerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only update your own business profile.",
+      });
+    }
+
     const { businessName, description, phone, email, address, logo } =
       req.body ?? {};
 
@@ -87,7 +106,7 @@ const upsertBusinessByManagerId = async (req: Request, res: Response) => {
     }
 
     const result = await businessService.upsertBusinessByManagerId(
-      req.params.managerId as string,
+      requestedManagerId,
       { businessName, description, phone, email, address, logo }
     );
 

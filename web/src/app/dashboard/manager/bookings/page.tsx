@@ -15,7 +15,7 @@ import {
   Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import Link from "next/link";
 import {
   API_BASE,
@@ -48,10 +48,12 @@ export default function ManagerBookingsPage() {
   const reloadBookings = useCallback(async () => {
     if (!managerId) return;
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(
         `${API_BASE}/bookings/manager/${managerId}?status=ALL`,
-        { cache: "no-store" },
+        { headers: { ...authHeaders }, cache: "no-store" },
       );
+
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json?.message || "Failed to load booking requests.");
@@ -77,10 +79,12 @@ export default function ManagerBookingsPage() {
 
     const loadInitial = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(
           `${API_BASE}/bookings/manager/${managerId}?status=ALL`,
-          { cache: "no-store" },
+          { headers: { ...authHeaders }, cache: "no-store" },
         );
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load booking requests.");
@@ -167,11 +171,16 @@ export default function ManagerBookingsPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/bookings/${bookingId}/status`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({ status }),
       });
+
       const json = await res.json();
 
       if (!res.ok) {

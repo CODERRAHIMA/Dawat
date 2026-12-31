@@ -160,13 +160,24 @@ const getAllBookingsForAdmin = async () => {
     .lean();
 };
 
-const updateBookingStatus = async (id: string, nextStatus: BookingStatus) => {
+const updateBookingStatus = async (
+  id: string,
+  nextStatus: BookingStatus,
+  actor: { id: string; role: "ADMIN" | "MANAGER" | "CUSTOMER" }
+) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw Object.assign(new Error("Invalid booking ID."), { statusCode: 400 });
   }
 
   const booking = await Booking.findById(id);
   if (!booking) return null;
+
+  if (actor.role !== "ADMIN" && String(booking.managerId) !== actor.id) {
+    throw Object.assign(
+      new Error("Forbidden: you can only update your own bookings."),
+      { statusCode: 403 }
+    );
+  }
 
   const allowed = NEXT_EVENT_STATUS[booking.status] ?? [];
   if (!allowed.includes(nextStatus)) {

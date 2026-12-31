@@ -23,6 +23,7 @@ import {
   API_BASE,
   type BookingItem,
 } from "@/components/dashboard/manager/bookings/booking.constants";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 type StatusFilter = "ALL" | TransactionStatus;
 
@@ -61,10 +62,15 @@ export default function AdminTransactionsPage() {
       setErrorText(null);
 
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(
           `${API_BASE}/transactions/admin/all?status=${statusFilter}`,
-          { cache: "no-store" },
+          {
+            headers: { ...authHeaders },
+            cache: "no-store",
+          },
         );
+
         const json = await res.json();
 
         if (!res.ok) {

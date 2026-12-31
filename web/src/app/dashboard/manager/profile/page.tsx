@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Building2, User } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSession } from "@/lib/auth-client";
+import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import BusinessProfileForm from "@/components/dashboard/manager/profile/BusinessProfileForm";
 import PersonalInfoForm, {
   type PersonalInfoPayload,
@@ -43,9 +43,12 @@ export default function ManagerProfilePage() {
 
     const loadProfile = async () => {
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/businesses/manager/${managerId}`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
+
         const json = await res.json();
         if (!res.ok) {
           throw new Error(json?.message || "Failed to load business profile");
@@ -84,11 +87,16 @@ export default function ManagerProfilePage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/users/${managerId}/profile`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify(payload),
       });
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -122,11 +130,16 @@ export default function ManagerProfilePage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/businesses/manager/${managerId}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify(payload),
       });
+
       const json = await res.json();
 
       if (!res.ok) {

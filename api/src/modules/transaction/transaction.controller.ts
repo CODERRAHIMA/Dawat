@@ -18,12 +18,12 @@ function getErrorMeta(err: unknown) {
 const createCheckout = async (req: Request, res: Response) => {
   try {
     const bookingId = String(req.body?.bookingId ?? "").trim();
-    const customerId = String(req.body?.customerId ?? "").trim();
+    const customerId = req.user!.id;
 
-    if (!bookingId || !customerId) {
+    if (!bookingId) {
       return res.status(400).json({
         success: false,
-        message: "bookingId and customerId are required.",
+        message: "bookingId is required.",
       });
     }
 
@@ -41,7 +41,10 @@ const createCheckout = async (req: Request, res: Response) => {
 const verifySession = async (req: Request, res: Response) => {
   try {
     const sessionId = String(req.body?.sessionId ?? "").trim();
-    const data = await transactionService.verifyCheckoutSession(sessionId);
+    const data = await transactionService.verifyCheckoutSession(
+      sessionId,
+      req.user!,
+    );
     res.status(200).json({ success: true, data });
   } catch (err) {
     const { statusCode, message } = getErrorMeta(err);
@@ -72,8 +75,16 @@ const handleWebhook = async (req: Request, res: Response) => {
 
 const getCustomerTransactions = async (req: Request, res: Response) => {
   try {
+    const requestedCustomerId = String(req.params.customerId);
+    if (req.user!.role !== "ADMIN" && requestedCustomerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own transactions.",
+      });
+    }
+
     const data = await transactionService.getCustomerTransactions(
-      String(req.params.customerId),
+      requestedCustomerId,
     );
     res.status(200).json({ success: true, data });
   } catch (err) {
@@ -84,8 +95,16 @@ const getCustomerTransactions = async (req: Request, res: Response) => {
 
 const getManagerTransactions = async (req: Request, res: Response) => {
   try {
+    const requestedManagerId = String(req.params.managerId);
+    if (req.user!.role !== "ADMIN" && requestedManagerId !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own transactions.",
+      });
+    }
+
     const data = await transactionService.getManagerTransactions(
-      String(req.params.managerId),
+      requestedManagerId,
     );
     res.status(200).json({ success: true, data });
   } catch (err) {

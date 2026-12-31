@@ -29,6 +29,7 @@ import {
   type ManagerFilterTab,
 } from "@/components/dashboard/admin/managers/manager.constants";
 import ManagerDetailsDialog from "@/components/dashboard/admin/managers/ManagerDetailsDialog";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 const APPROVAL_BADGE: Record<ApprovalStatus, { label: string; style: string }> =
   {
@@ -218,14 +219,19 @@ export default function ManageManagersPage() {
     setNotice(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(
         `${API_BASE}/businesses/${selectedManager._id}/status`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...authHeaders,
+          },
           body: JSON.stringify(payload),
         },
       );
+
       const json = await res.json();
 
       if (!res.ok) {
@@ -325,7 +331,7 @@ export default function ManageManagersPage() {
         </div>
       </div>
 
-            {/* Table */}
+      {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7]">
         {isLoading ? (
           <div className="space-y-3 p-5">

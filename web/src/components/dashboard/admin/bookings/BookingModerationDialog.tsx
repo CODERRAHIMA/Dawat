@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 export type IssueStatus = "NONE" | "OPEN" | "RESOLVED";
 
@@ -65,9 +66,13 @@ function ModerationForm({ booking, onClose, onSaved }: ModerationFormProps) {
     setErrorText(null);
 
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/bookings/${booking._id}/moderate`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
         body: JSON.stringify({
           issueStatus,
           reportedIssue: reportedIssue.trim(),
@@ -76,6 +81,7 @@ function ModerationForm({ booking, onClose, onSaved }: ModerationFormProps) {
           forceCancel,
         }),
       });
+
       const json = await res.json();
 
       if (!res.ok) {

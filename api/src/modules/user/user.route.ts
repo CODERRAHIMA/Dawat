@@ -1,11 +1,13 @@
-// modules/user/user.route.ts
 import { Router, type Request, type Response } from "express";
 import mongoose from "mongoose";
+import { requireRole, verifyJWT } from "../../middlewares/auth.middleware.js";
 
 const router = Router();
 const ALLOWED_ROLES = ["customer", "manager", "admin"] as const;
 
-router.get("/", async (_req: Request, res: Response) => {
+router.use(verifyJWT);
+
+router.get("/", requireRole("ADMIN"), async (_req: Request, res: Response) => {
   try {
     const db = mongoose.connection.db;
     if (!db) {
@@ -41,59 +43,70 @@ router.get("/", async (_req: Request, res: Response) => {
   }
 });
 
-router.patch("/:id/role", async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    const role = String(req.body?.role ?? "")
-      .trim()
-      .toLowerCase();
+router.patch(
+  "/:id/role",
+  requireRole("ADMIN"),
+  async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const role = String(req.body?.role ?? "")
+        .trim()
+        .toLowerCase();
 
-    if (!ALLOWED_ROLES.includes(role as (typeof ALLOWED_ROLES)[number])) {
-      return res.status(400).json({
+      if (!ALLOWED_ROLES.includes(role as (typeof ALLOWED_ROLES)[number])) {
+        return res.status(400).json({
+          success: false,
+          message: "Role must be customer, manager, or admin.",
+        });
+      }
+
+      const db = mongoose.connection.db;
+      if (!db) {
+        return res.status(500).json({
+          success: false,
+          message: "Database connection is not ready.",
+        });
+      }
+
+      const filter = mongoose.Types.ObjectId.isValid(id as string)
+        ? { _id: new mongoose.Types.ObjectId(id as string) }
+        : ({ _id: id } as Record<string, unknown>);
+
+      const result = await db
+        .collection("user")
+        .findOneAndUpdate(
+          filter,
+          { $set: { role, updatedAt: new Date() } },
+          { returnDocument: "after" }
+        );
+
+      if (!result) {
+        return res.status(404).json({
+          success: false,
+          message: "User not found.",
+        });
+      }
+
+      res.status(200).json({ success: true, data: result });
+    } catch {
+      res.status(500).json({
         success: false,
-        message: "Role must be customer, manager, or admin.",
+        message: "Failed to update user role.",
       });
     }
-
-    const db = mongoose.connection.db;
-    if (!db) {
-      return res.status(500).json({
-        success: false,
-        message: "Database connection is not ready.",
-      });
-    }
-
-    const filter = mongoose.Types.ObjectId.isValid(id as string)
-      ? { _id: new mongoose.Types.ObjectId(id as string) }
-      : ({ _id: id } as Record<string, unknown>);
-
-    const result = await db
-      .collection("user")
-      .findOneAndUpdate(
-        filter,
-        { $set: { role, updatedAt: new Date() } },
-        { returnDocument: "after" }
-      );
-
-    if (!result) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found.",
-      });
-    }
-
-    res.status(200).json({ success: true, data: result });
-  } catch {
-    res.status(500).json({
-      success: false,
-      message: "Failed to update user role.",
-    });
   }
-});
+);
 
 router.get("/:id/profile", async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
+    if (req.user!.role !== "ADMIN" && id !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only view your own profile.",
+      });
+    }
+
     const db = mongoose.connection.db;
     if (!db) {
       return res.status(500).json({
@@ -102,8 +115,8 @@ router.get("/:id/profile", async (req: Request, res: Response) => {
       });
     }
 
-    const filter = mongoose.Types.ObjectId.isValid(id as string)
-      ? { _id: new mongoose.Types.ObjectId(id as string) }
+    const filter = mongoose.Types.ObjectId.isValid(id)
+      ? { _id: new mongoose.Types.ObjectId(id) }
       : ({ _id: id } as Record<string, unknown>);
 
     const user = await db.collection("user").findOne(filter, {
@@ -136,7 +149,14 @@ router.get("/:id/profile", async (req: Request, res: Response) => {
 
 router.patch("/:id/profile", async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
+    if (req.user!.role !== "ADMIN" && id !== req.user!.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: you can only update your own profile.",
+      });
+    }
+
     const name = String(req.body?.name ?? "").trim();
     const phone = String(req.body?.phone ?? "").trim();
     const address = String(req.body?.address ?? "").trim();
@@ -161,8 +181,8 @@ router.patch("/:id/profile", async (req: Request, res: Response) => {
       });
     }
 
-    const filter = mongoose.Types.ObjectId.isValid(id as string)
-      ? { _id: new mongoose.Types.ObjectId(id as string) }
+    const filter = mongoose.Types.ObjectId.isValid(id)
+      ? { _id: new mongoose.Types.ObjectId(id) }
       : ({ _id: id } as Record<string, unknown>);
 
     const result = await db.collection("user").findOneAndUpdate(
