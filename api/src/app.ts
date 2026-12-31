@@ -46,11 +46,34 @@ app.use(express.urlencoded({ extended: true }));
 // API Routes
 app.use("/api/v1", routes);
 
-app.get("/", (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "Express TypeScript API is running",
-  });
+app.get("/", async (_req: Request, res: Response) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      connectPromise ??= mongoose.connect(env.DATABASE_URL);
+      await connectPromise;
+    }
+
+    const db = mongoose.connection.db;
+    const collections = db ? await db.listCollections().toArray() : [];
+    const counts: Record<string, number> = {};
+
+    if (db) {
+      for (const col of collections) {
+        counts[col.name] = await db.collection(col.name).countDocuments();
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      dbName: mongoose.connection.name,
+      counts,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err instanceof Error ? err.message : "DB check failed",
+    });
+  }
 });
 
 // 404 Handler
