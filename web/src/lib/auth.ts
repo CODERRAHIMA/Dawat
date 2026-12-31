@@ -3,7 +3,23 @@ import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 
-const client = new MongoClient(process.env.DATABASE_URL as string);
+const globalForMongo = globalThis as unknown as {
+  __dawatMongoClient?: MongoClient;
+};
+
+const client =
+  globalForMongo.__dawatMongoClient ??
+  new MongoClient(process.env.DATABASE_URL as string, {
+    maxPoolSize: 5,
+    minPoolSize: 0,
+    maxIdleTimeMS: 10000,
+    serverSelectionTimeoutMS: 10000,
+  });
+
+if (!globalForMongo.__dawatMongoClient) {
+  globalForMongo.__dawatMongoClient = client;
+}
+
 const db = client.db("dawatDB");
 
 const baseURL = (
@@ -14,6 +30,7 @@ const baseURL = (
 
 export const auth = betterAuth({
   baseURL,
+  secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [
     "http://localhost:3000",
     "https://dawat-eta.vercel.app",
@@ -56,7 +73,5 @@ export const auth = betterAuth({
     },
   },
 
-  database: mongodbAdapter(db, {
-    client,
-  }),
+  database: mongodbAdapter(db),
 });
