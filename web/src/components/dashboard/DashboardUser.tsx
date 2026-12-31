@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { signOut } from "@/lib/auth-client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -31,15 +32,15 @@ export default function DashboardUser({
       const { data, error } = await signOut();
 
       if (error || !data?.success) {
-        alert("Unable to sign out. Please try again.");
+        toast.error("Unable to sign out. Please try again.");
         return;
       }
 
-      alert("Signed out successfully.");
+      toast.success("Signed out successfully.");
       router.push("/");
       router.refresh();
     } catch {
-      alert("Unable to sign out. Please try again.");
+      toast.error("Unable to sign out. Please try again.");
     } finally {
       setIsLoggingOut(false);
     }

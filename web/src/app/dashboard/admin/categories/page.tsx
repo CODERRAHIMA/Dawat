@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNotice } from "@/hooks/useNotice";
 import Image from "next/image";
 import { Pencil, Plus, Search, Trash2, Utensils } from "lucide-react";
 import CategoryFormModal from "@/components/dashboard/admin/categories/CategoryFormModal";
@@ -17,10 +18,7 @@ export default function ManageCategoriesPage() {
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [, setNotice] = useNotice();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(
@@ -218,24 +216,6 @@ export default function ManageCategoriesPage() {
       </div>
 
       {/* Feedback Banner */}
-      {notice && (
-        <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="text-xs font-semibold underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Search Bar */}
       <div className="relative max-w-md">

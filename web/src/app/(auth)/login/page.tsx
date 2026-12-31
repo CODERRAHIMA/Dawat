@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import toast from "react-hot-toast";
 import {
   ArrowLeft,
   Eye,
@@ -41,7 +42,7 @@ function LoginPageContent() {
     const password = String(formData.get("password") ?? "");
 
     if (!email || !password) {
-      alert("Please fill in all fields.");
+      toast.error("Please fill in all fields.");
       return;
     }
 
@@ -55,12 +56,12 @@ function LoginPageContent() {
       });
 
       if (error) {
-        alert(error.message || "Invalid email or password.");
+        toast.error(error.message || "Invalid email or password.");
         setPending(null);
         return;
       }
 
-      alert("Welcome back!");
+      toast.success("Welcome back!");
       const candidate = new URLSearchParams(window.location.search).get("returnTo");
       const destination =
         candidate?.startsWith("/") && !candidate.startsWith("//")
@@ -68,7 +69,7 @@ function LoginPageContent() {
           : "/";
       router.replace(destination);
     } catch {
-      alert("Unable to sign you in right now. Please try again.");
+      toast.error("Unable to sign you in right now. Please try again.");
       setPending(null);
     }
   };
@@ -83,12 +84,12 @@ function LoginPageContent() {
       });
 
       if (error) {
-        alert(error.message || "Unable to continue with Google.");
+        toast.error(error.message || "Unable to continue with Google.");
       } else {
-        alert("Google Signin Successful.");
+        toast.success("Google Signin Successful.");
       }
     } catch {
-      alert("Unable to continue with Google right now. Please try again.");
+      toast.error("Unable to continue with Google right now. Please try again.");
     } finally {
       setPending(null);
     }

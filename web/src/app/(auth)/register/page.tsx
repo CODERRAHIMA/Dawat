@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import toast from "react-hot-toast";
 import {
   ArrowLeft,
   Camera,
@@ -88,12 +89,12 @@ function RegisterPageContent() {
     const confirmPwd = String(formData.get("confirmPassword") ?? "");
 
     if (pwd !== confirmPwd) {
-      alert("Password and confirm password do not match.");
+      toast.error("Password and confirm password do not match.");
       return;
     }
 
     if (!passwordRules.every((rule) => rule.valid)) {
-      alert(
+      toast.error(
         "Password must have at least 8 characters, one uppercase letter, one lowercase letter and one number.",
       );
       return;
@@ -110,12 +111,12 @@ function RegisterPageContent() {
       });
 
       if (error) {
-        alert(error.message || "Unable to create your account.");
+        toast.error(error.message || "Unable to create your account.");
         setPending(null);
         return;
       }
 
-      alert("Your account has been created successfully.");
+      toast.success("Your account has been created successfully.");
       const candidate = new URLSearchParams(window.location.search).get("returnTo");
       const destination =
         candidate?.startsWith("/") && !candidate.startsWith("//")
@@ -123,7 +124,7 @@ function RegisterPageContent() {
           : "/";
       router.replace(destination);
     } catch {
-      alert("Unable to create your account right now. Please try again later.");
+      toast.error("Unable to create your account right now. Please try again later.");
       setPending(null);
     }
   };
@@ -138,12 +139,12 @@ function RegisterPageContent() {
       });
 
       if (error) {
-        alert(error.message || "Unable to continue with Google.");
+        toast.error(error.message || "Unable to continue with Google.");
       } else {
-        alert("Google Signin Successful.");
+        toast.success("Google Signin Successful.");
       }
     } catch {
-      alert("Unable to continue with Google right now. Please try again.");
+      toast.error("Unable to continue with Google right now. Please try again.");
     } finally {
       setPending(null);
     }

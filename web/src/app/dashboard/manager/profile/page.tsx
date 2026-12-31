@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useNotice } from "@/hooks/useNotice";
 import { Building2, User } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { authClient, getAuthHeaders, useSession } from "@/lib/auth-client";
@@ -31,10 +32,7 @@ export default function ManagerProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingPersonal, setIsSavingPersonal] = useState(false);
   const [isSavingBusiness, setIsSavingBusiness] = useState(false);
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [, setNotice] = useNotice();
 
   useEffect(() => {
     if (isSessionPending || !managerId) return;
@@ -207,24 +205,6 @@ export default function ManagerProfilePage() {
         )}
       </div>
 
-      {notice && (
-        <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="text-xs font-semibold underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {isSessionPending ? (
         <div className="h-80 animate-pulse rounded-2xl border border-[#E9DFD1] bg-[#EFE8DB]/60" />

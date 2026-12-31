@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNotice } from "@/hooks/useNotice";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -59,10 +60,7 @@ export default function AdminPackagesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [, setNotice] = useNotice();
 
   const [editingPkg, setEditingPkg] = useState<AdminPackageRow | null>(null);
   const [deletingPkg, setDeletingPkg] = useState<AdminPackageRow | null>(null);
@@ -335,24 +333,6 @@ export default function AdminPackagesPage() {
 
       <PackageStats items={stats} ariaLabel="Platform package statistics" />
 
-      {notice && (
-        <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="text-xs font-semibold underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Search & Status Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

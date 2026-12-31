@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useNotice } from "@/hooks/useNotice";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -51,10 +52,7 @@ export default function CustomerBookingDetailsPage() {
   const [showCancel, setShowCancel] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [, setNotice] = useNotice();
 
   useEffect(() => {
     if (isSessionPending || !customerId) return;
@@ -262,18 +260,6 @@ export default function CustomerBookingDetailsPage() {
           )}
         </div>
       </div>
-
-      {notice && (
-        <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          {notice.text}
-        </div>
-      )}
 
       {currentStepIndex >= 0 && (
         <div className="grid grid-cols-5 gap-2 rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-5">

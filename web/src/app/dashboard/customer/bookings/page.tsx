@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNotice } from "@/hooks/useNotice";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -37,10 +38,7 @@ export default function CustomerBookingsPage() {
   const [activeTab, setActiveTab] = useState<CustomerBookingTab>("ALL");
   const [isLoading, setIsLoading] = useState(true);
   const [payingId, setPayingId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [, setNotice] = useNotice();
   const [cancellingBooking, setCancellingBooking] =
     useState<BookingItem | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -299,24 +297,6 @@ export default function CustomerBookingsPage() {
 
       <PackageStats items={bookingStats} ariaLabel="My booking statistics" />
 
-      {notice && (
-        <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="text-xs font-semibold underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       <Tabs defaultValue="bookings" className="w-full space-y-5">
         <TabsList className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-2xl border border-[#D9C9B5] bg-[#F5EBDD] p-1.5 shadow-sm group-data-[orientation=horizontal]/tabs:h-auto sm:w-[28rem]">

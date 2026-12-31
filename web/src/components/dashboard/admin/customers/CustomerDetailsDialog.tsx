@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarDays, ClipboardList, Loader2, Mail, Shield } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardList,
+  Loader2,
+  Mail,
+  Shield,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +22,7 @@ import {
   normalizeRole,
   type PlatformUser,
 } from "./customer.constants";
+import { getAuthHeaders } from "@/lib/auth-client";
 
 interface CustomerBookingRow {
   _id: string;
@@ -48,9 +55,12 @@ export default function CustomerDetailsDialog({
     const loadBookings = async () => {
       setIsLoading(true);
       try {
+        const authHeaders = await getAuthHeaders();
         const res = await fetch(`${API_BASE}/bookings/customer/${userId}`, {
+          headers: { ...authHeaders },
           cache: "no-store",
         });
+
         const json = await res.json();
         if (active) {
           setBookings(Array.isArray(json?.data) ? json.data : []);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNotice } from "@/hooks/useNotice";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -159,10 +160,7 @@ export default function AdminBookingsPage() {
   >("ALL");
 
   const [isLoading, setIsLoading] = useState(true);
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [, setNotice] = useNotice();
   const [detailsBooking, setDetailsBooking] = useState<BookingItem | null>(
     null,
   );
@@ -359,24 +357,6 @@ export default function AdminBookingsPage() {
 
       <PackageStats items={stats} ariaLabel="Platform booking statistics" />
 
-      {notice && (
-        <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="text-xs font-semibold underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Search & Multi-Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-4 sm:grid-cols-2 lg:grid-cols-6">

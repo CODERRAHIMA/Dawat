@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import {
   ChevronDown,
   ConciergeBell,
@@ -88,16 +89,16 @@ function useLogout(onSuccess?: () => void) {
       const { data, error } = await signOut();
 
       if (error || !data?.success) {
-        alert("Unable to sign out. Please try again.");
+        toast.error("Unable to sign out. Please try again.");
         return;
       }
 
       onSuccess?.();
-      alert("Signed out successfully.");
+      toast.success("Signed out successfully.");
       router.push("/");
       router.refresh();
     } catch {
-      alert("Unable to sign out. Please try again.");
+      toast.error("Unable to sign out. Please try again.");
     } finally {
       setIsLoggingOut(false);
     }

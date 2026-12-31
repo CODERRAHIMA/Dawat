@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNotice } from "@/hooks/useNotice";
 import Image from "next/image";
 import {
   Building2,
@@ -42,10 +43,7 @@ export default function ManageCustomersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CustomerFilterTab>("all");
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [, setNotice] = useNotice();
 
   const [detailsUser, setDetailsUser] = useState<PlatformUser | null>(null);
   const [selectedUser, setSelectedUser] = useState<PlatformUser | null>(null);
@@ -298,24 +296,6 @@ export default function ManageCustomersPage() {
 
       <PackageStats items={userStats} ariaLabel="Customer and user stats" />
 
-      {notice && (
-        <div
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="text-xs font-semibold underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Search & Role Tabs */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
