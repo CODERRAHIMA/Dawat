@@ -16,7 +16,7 @@ export const auth = betterAuth({
   baseURL,
   trustedOrigins: [
     "http://localhost:3000",
-    "https://vercel.app",
+    "https://dawat-eta.vercel.app",
     baseURL,
   ],
   emailAndPassword: {
