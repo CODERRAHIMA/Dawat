@@ -26,6 +26,7 @@ import {
   API_BASE,
   type BookingItem,
 } from "@/components/dashboard/manager/bookings/booking.constants";
+import CustomerNotificationsBell from "@/components/dashboard/customer/bookings/CustomerNotificationsBell";
 
 export default function CustomerBookingsPage() {
   const { data: session, isPending: isSessionPending } = useSession();
@@ -273,16 +274,27 @@ export default function CustomerBookingsPage() {
     }
   };
 
-    return (
+  return (
     <div className="w-full space-y-6">
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
-          My Bookings
-        </h1>
-        <p className="mt-1 text-sm text-[#6F655B]">
-          Track your catering event progress, cancel pending requests, and pay
-          the full balance once your event is completed.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
+            My Bookings
+          </h1>
+          <p className="mt-1 text-sm text-[#6F655B]">
+            Track your catering event progress, cancel pending requests, and pay
+            the full balance once your event is completed.
+          </p>
+        </div>
+
+        {customerId && (
+          <CustomerNotificationsBell
+            key={customerId}
+            customerId={customerId}
+            bookings={allBookings}
+            transactions={transactions}
+          />
+        )}
       </div>
 
       <PackageStats items={bookingStats} ariaLabel="My booking statistics" />
@@ -417,4 +429,3 @@ export default function CustomerBookingsPage() {
     </div>
   );
 }
-
