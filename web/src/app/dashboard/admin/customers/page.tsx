@@ -26,8 +26,19 @@ import {
 } from "@/components/dashboard/admin/customers/customer.constants";
 import { getAuthHeaders } from "@/lib/auth-client";
 
+type PendingBusinessReq = {
+  _id: string;
+  managerId: string;
+  businessName: string;
+  approvalStatus?: "PENDING" | "APPROVED" | "REJECTED";
+};
+
 export default function ManageCustomersPage() {
   const [users, setUsers] = useState<PlatformUser[]>([]);
+  const [pendingByUserId, setPendingByUserId] = useState<
+    Record<string, PendingBusinessReq>
+  >({});
+  const [approvingBizId, setApprovingBizId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CustomerFilterTab>("all");
@@ -44,16 +55,36 @@ export default function ManageCustomersPage() {
   const reloadUsers = useCallback(async () => {
     try {
       const authHeaders = await getAuthHeaders();
-      const res = await fetch(`${API_BASE}/users`, {
-        headers: { ...authHeaders },
-        cache: "no-store",
-      });
+      const [usersRes, bizRes] = await Promise.all([
+        fetch(`${API_BASE}/users`, {
+          headers: { ...authHeaders },
+          cache: "no-store",
+        }),
+        fetch(`${API_BASE}/businesses`, { cache: "no-store" }),
+      ]);
 
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json?.message || "Failed to load users");
+      const usersJson = await usersRes.json();
+      if (!usersRes.ok) {
+        throw new Error(usersJson?.message || "Failed to load users");
       }
-      setUsers(Array.isArray(json?.data) ? json.data : []);
+      setUsers(Array.isArray(usersJson?.data) ? usersJson.data : []);
+
+      if (bizRes.ok) {
+        const bizJson = await bizRes.json();
+        const list: PendingBusinessReq[] = Array.isArray(bizJson?.data)
+          ? bizJson.data
+          : [];
+        const nextMap: Record<string, PendingBusinessReq> = {};
+        for (const biz of list) {
+          if (
+            biz.managerId &&
+            (biz.approvalStatus ?? "PENDING") === "PENDING"
+          ) {
+            nextMap[String(biz.managerId)] = biz;
+          }
+        }
+        setPendingByUserId(nextMap);
+      }
     } catch (err) {
       setNotice({
         type: "error",
@@ -70,17 +101,38 @@ export default function ManageCustomersPage() {
     const loadInitial = async () => {
       try {
         const authHeaders = await getAuthHeaders();
-        const res = await fetch(`${API_BASE}/users`, {
-          headers: { ...authHeaders },
-          cache: "no-store",
-        });
+        const [usersRes, bizRes] = await Promise.all([
+          fetch(`${API_BASE}/users`, {
+            headers: { ...authHeaders },
+            cache: "no-store",
+          }),
+          fetch(`${API_BASE}/businesses`, { cache: "no-store" }),
+        ]);
 
-        const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json?.message || "Failed to load users");
+        const usersJson = await usersRes.json();
+        if (!usersRes.ok) {
+          throw new Error(usersJson?.message || "Failed to load users");
         }
+
+        const nextMap: Record<string, PendingBusinessReq> = {};
+        if (bizRes.ok) {
+          const bizJson = await bizRes.json();
+          const list: PendingBusinessReq[] = Array.isArray(bizJson?.data)
+            ? bizJson.data
+            : [];
+          for (const biz of list) {
+            if (
+              biz.managerId &&
+              (biz.approvalStatus ?? "PENDING") === "PENDING"
+            ) {
+              nextMap[String(biz.managerId)] = biz;
+            }
+          }
+        }
+
         if (active) {
-          setUsers(Array.isArray(json?.data) ? json.data : []);
+          setUsers(Array.isArray(usersJson?.data) ? usersJson.data : []);
+          setPendingByUserId(nextMap);
         }
       } catch (err) {
         if (active) {
@@ -193,6 +245,45 @@ export default function ManageCustomersPage() {
     }
   };
 
+  const handleApproveRequest = async (biz: PendingBusinessReq) => {
+    setApprovingBizId(biz._id);
+    setNotice(null);
+
+    try {
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch(`${API_BASE}/businesses/${biz._id}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders,
+        },
+        body: JSON.stringify({ approvalStatus: "APPROVED", isActive: true }),
+      });
+      const json = await res.json();
+
+      if (!res.ok) {
+        setNotice({
+          type: "error",
+          text: json?.message || "Could not approve manager request.",
+        });
+        return;
+      }
+
+      setNotice({
+        type: "success",
+        text: `Approved "${biz.businessName}" and promoted user to Manager.`,
+      });
+      await reloadUsers();
+    } catch {
+      setNotice({
+        type: "error",
+        text: "Network error while approving manager request.",
+      });
+    } finally {
+      setApprovingBizId(null);
+    }
+  };
+
   return (
     <div className="w-full space-y-6">
       <div>
@@ -297,6 +388,7 @@ export default function ManageCustomersPage() {
               <tbody className="divide-y divide-[#EFE8DB]">
                 {filteredUsers.map((user) => {
                   const role = normalizeRole(user.role);
+                  const pendingRequest = pendingByUserId[String(user._id)];
                   return (
                     <tr
                       key={user._id}
@@ -327,6 +419,16 @@ export default function ManageCustomersPage() {
                         >
                           {role}
                         </span>
+                        {pendingRequest && (
+                          <div className="mt-1.5">
+                            <span
+                              title={`Business: ${pendingRequest.businessName}`}
+                              className="inline-flex rounded-full border border-[#E9DFD1] bg-[#FDF0DD] px-2.5 py-0.5 text-[11px] font-semibold text-[#8F5A2C]"
+                            >
+                              Manager Request: {pendingRequest.businessName}
+                            </span>
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-5 py-4">
@@ -351,6 +453,20 @@ export default function ManageCustomersPage() {
                             <UserCog size={14} />
                             Change Role
                           </button>
+                          {pendingRequest && (
+                            <button
+                              type="button"
+                              disabled={approvingBizId === pendingRequest._id}
+                              onClick={() =>
+                                void handleApproveRequest(pendingRequest)
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                              {approvingBizId === pendingRequest._id
+                                ? "Approving..."
+                                : "Approve Manager"}
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

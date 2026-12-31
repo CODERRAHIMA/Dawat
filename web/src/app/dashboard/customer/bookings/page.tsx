@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ClipboardList, Clock, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  ReceiptText,
+  XCircle,
+} from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import PackageStats, {
   type StatCardItem,
@@ -266,7 +273,7 @@ export default function CustomerBookingsPage() {
     }
   };
 
-  return (
+    return (
     <div className="w-full space-y-6">
       <div>
         <h1 className="font-serif text-2xl font-bold text-[#302821] sm:text-3xl">
@@ -299,70 +306,106 @@ export default function CustomerBookingsPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {CUSTOMER_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            type="button"
-            onClick={() => setActiveTab(tab.value)}
-            className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
-              activeTab === tab.value
-                ? "border-[#302821] bg-[#302821] text-white"
-                : "border-[#E9DFD1] bg-[#FFFCF7] text-[#6F655B] hover:bg-[#EFE8DB]"
-            }`}
+      <Tabs defaultValue="bookings" className="w-full space-y-5">
+        <TabsList className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-2xl border border-[#D9C9B5] bg-[#F5EBDD] p-1.5 shadow-sm group-data-[orientation=horizontal]/tabs:h-auto sm:w-[28rem]">
+          <TabsTrigger
+            value="bookings"
+            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-[#6F655B] transition-colors data-[state=active]:bg-[#B77945] data-[state=active]:text-white data-[state=active]:shadow-sm data-active:bg-[#B77945] data-active:text-white data-active:hover:text-white data-active:shadow-sm"
           >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+            <ClipboardList className="h-4 w-4 shrink-0" />
+            <span>Bookings ({allBookings.length})</span>
+          </TabsTrigger>
 
-      {isSessionPending || isLoading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="h-40 animate-pulse rounded-2xl border border-[#E9DFD1] bg-[#EFE8DB]/60"
-            />
-          ))}
-        </div>
-      ) : !customerId ? (
-        <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-8 text-center text-sm text-[#6F655B]">
-          Please sign in as a customer to view your bookings.
-        </div>
-      ) : bookings.length === 0 ? (
-        <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] px-6 py-16 text-center">
-          <ClipboardList className="mx-auto h-9 w-9 text-[#B77945]" />
-          <p className="mt-3 font-serif text-lg font-semibold text-[#302821]">
-            No bookings found
-          </p>
-          <p className="mt-1 text-sm text-[#6F655B]">
-            Explore catering packages to submit your first event request.
-          </p>
-          <Link
-            href="/dashboard/customer/packages"
-            className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-[#B77945] px-5 text-sm font-semibold text-white transition hover:bg-[#98663A]"
+          <TabsTrigger
+            value="payments"
+            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-[#6F655B] transition-colors data-[state=active]:bg-[#B77945] data-[state=active]:text-white data-[state=active]:shadow-sm data-active:bg-[#B77945] data-active:text-white data-active:hover:text-white data-active:shadow-sm"
           >
-            Explore Packages
-          </Link>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {bookings.map((booking) => (
-            <CustomerBookingCard
-              key={booking._id}
-              booking={booking}
-              isPaying={payingId === booking._id}
-              onCancelClick={(target) => {
-                setCancelError(null);
-                setCancellingBooking(target);
-              }}
-              onPayClick={(target) => void handlePayFullAmount(target)}
-            />
-          ))}
-        </div>
-      )}
+            <ReceiptText className="h-4 w-4 shrink-0" />
+            <span>Payments ({transactions.length})</span>
+          </TabsTrigger>
+        </TabsList>
 
-      {customerId && <CustomerPaymentHistory transactions={transactions} />}
+        <TabsContent
+          value="bookings"
+          className="mt-0 space-y-4 focus-visible:outline-none"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {CUSTOMER_TABS.map((tab) => (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => setActiveTab(tab.value)}
+                className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                  activeTab === tab.value
+                    ? "border-[#302821] bg-[#302821] text-white"
+                    : "border-[#E9DFD1] bg-[#FFFCF7] text-[#6F655B] hover:bg-[#EFE8DB]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {isSessionPending || isLoading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-40 animate-pulse rounded-2xl border border-[#E9DFD1] bg-[#EFE8DB]/60"
+                />
+              ))}
+            </div>
+          ) : !customerId ? (
+            <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-8 text-center text-sm text-[#6F655B]">
+              Please sign in as a customer to view your bookings.
+            </div>
+          ) : bookings.length === 0 ? (
+            <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] px-6 py-16 text-center">
+              <ClipboardList className="mx-auto h-9 w-9 text-[#B77945]" />
+              <p className="mt-3 font-serif text-lg font-semibold text-[#302821]">
+                No bookings found
+              </p>
+              <p className="mt-1 text-sm text-[#6F655B]">
+                Explore catering packages to submit your first event request.
+              </p>
+              <Link
+                href="/dashboard/customer/packages"
+                className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-[#B77945] px-5 text-sm font-semibold text-white transition hover:bg-[#98663A]"
+              >
+                Explore Packages
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {bookings.map((booking) => (
+                <CustomerBookingCard
+                  key={booking._id}
+                  booking={booking}
+                  isPaying={payingId === booking._id}
+                  onCancelClick={(target) => {
+                    setCancelError(null);
+                    setCancellingBooking(target);
+                  }}
+                  onPayClick={(target) => void handlePayFullAmount(target)}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent
+          value="payments"
+          className="mt-0 focus-visible:outline-none"
+        >
+          {customerId ? (
+            <CustomerPaymentHistory transactions={transactions} />
+          ) : (
+            <div className="rounded-2xl border border-[#E9DFD1] bg-[#FFFCF7] p-8 text-center text-sm text-[#6F655B]">
+              Please sign in as a customer to view your payment history.
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
 
       <CancelBookingDialog
         booking={cancellingBooking}
@@ -374,3 +417,4 @@ export default function CustomerBookingsPage() {
     </div>
   );
 }
+

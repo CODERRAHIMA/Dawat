@@ -60,12 +60,34 @@ const updateBusinessStatus = async (
     );
   }
 
-  return await Business.findByIdAndUpdate(
+  const updated = await Business.findByIdAndUpdate(
     id,
     { $set: updateFields },
     { new: true, runValidators: true }
-  ).lean();
+  ).lean<{ managerId?: string; approvalStatus?: ApprovalStatus }>();
+
+  if (updated?.approvalStatus === "APPROVED" && updated.managerId) {
+    const db = mongoose.connection.db;
+    if (db) {
+      const managerId = String(updated.managerId);
+      const userFilter = mongoose.Types.ObjectId.isValid(managerId)
+        ? {
+            $or: [
+              { _id: new mongoose.Types.ObjectId(managerId) },
+              { _id: managerId },
+            ],
+          }
+        : { _id: managerId };
+
+      await db.collection("user").updateOne(userFilter as never, {
+        $set: { role: "MANAGER", updatedAt: new Date() },
+      });
+    }
+  }
+
+  return updated;
 };
+
 
 const getBusinessByManagerId = async (managerId: string) => {
   return await Business.findOne({ managerId }).lean();

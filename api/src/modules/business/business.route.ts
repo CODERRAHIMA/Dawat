@@ -8,13 +8,13 @@ router.get("/", businessController.getAllBusinesses);
 router.get(
   "/manager/:managerId",
   verifyJWT,
-  requireRole("MANAGER", "ADMIN"),
+  requireRole("CUSTOMER", "MANAGER", "ADMIN"),
   businessController.getBusinessByManagerId
 );
 router.put(
   "/manager/:managerId",
   verifyJWT,
-  requireRole("MANAGER", "ADMIN"),
+  requireRole("CUSTOMER", "MANAGER", "ADMIN"),
   businessController.upsertBusinessByManagerId
 );
 router.patch(
