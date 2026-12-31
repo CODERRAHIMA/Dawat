@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, DM_Sans } from "next/font/google";
 import "./globals.css";
+import DawatAssistantWidget from "@/components/assistant/DawatAssistantWidget";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-screen flex-col">
         <main className="flex-1">{children}</main>
+        <DawatAssistantWidget />
       </body>
     </html>
   );
