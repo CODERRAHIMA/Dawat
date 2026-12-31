@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MotionReveal from "@/components/utils/MotionReveal";
 import {
   ArrowRight,
   CalendarCheck2,
@@ -160,6 +161,7 @@ export default function AboutPage() {
   return (
     <div className="w-full bg-[#FFFCF7] text-[#302821]">
       {/* Hero */}
+      <MotionReveal>
       <section className="relative overflow-hidden border-b mt-22 border-[#E9DFD1] px-4 py-20 sm:px-6 lg:py-28">
         <img
           src="/about-bannar.png"
@@ -202,9 +204,11 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      </MotionReveal>
 
 
       {/* Core Pillars */}
+      <MotionReveal>
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-18">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.18em] text-[#8F5A2C] uppercase">
@@ -237,8 +241,10 @@ export default function AboutPage() {
           })}
         </div>
       </section>
+      </MotionReveal>
 
       {/* How It Works */}
+      <MotionReveal>
       <section className="border-y border-[#E9DFD1] bg-[#F5EBDD]/35 px-4 py-16 sm:px-6 lg:py-24">
         <div className="mx-auto max-w-6xl">
             <div className="max-w-2xl">
@@ -267,9 +273,11 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      </MotionReveal>
 
 
       {/* Roles + CTA */}
+      <MotionReveal>
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-18">
         <div className="grid gap-5 md:grid-cols-3">
           {PLATFORM_ROLES.map((item) => {
@@ -314,6 +322,7 @@ export default function AboutPage() {
           </Link>
         </div>
       </section>
+      </MotionReveal>
     </div>
   );
 }

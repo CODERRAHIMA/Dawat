@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 
 export type PublicReview = {
   _id: string;
@@ -22,6 +23,7 @@ export default function TestimonialsCarousel({
 }: {
   reviews: PublicReview[];
 }) {
+  const reduceMotion = useReducedMotion();
   const [startIndex, setStartIndex] = useState(0);
   const maxStart = Math.max(0, reviews.length - VISIBLE_COUNT);
   const safeStart = Math.min(startIndex, maxStart);
@@ -37,7 +39,13 @@ export default function TestimonialsCarousel({
   };
 
   return (
-    <div className="mt-10 space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
+      className="mt-10 space-y-6"
+    >
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {visibleReviews.map((review) => {
           const safeRating = Math.min(5, Math.max(0, Math.round(review.rating)));
@@ -130,6 +138,6 @@ export default function TestimonialsCarousel({
           </button>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getAuthHeaders, useSession } from "@/lib/auth-client";
 import { uploadImageToImgBB } from "@/lib/upload-image";
+import MotionReveal from "@/components/utils/MotionReveal";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
@@ -180,6 +181,7 @@ export default function ContactPage() {
   return (
     <div className="w-full bg-[#FFFCF7] text-[#302821]">
       {/* Header */}
+      <MotionReveal>
       <section className="relative mt-22 overflow-hidden border-b border-[#E9DFD1] px-4 py-16 sm:px-6 lg:py-24">
         <img
           src="/contact-bannar.jpg"
@@ -205,8 +207,10 @@ export default function ContactPage() {
           </p>
         </div>
       </section>
+      </MotionReveal>
 
       {/* Content + Manager Application Form */}
+      <MotionReveal>
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-5 lg:py-16">
         {/* Left: Contact Info */}
         <aside className="space-y-5 lg:col-span-2">
@@ -503,6 +507,7 @@ export default function ContactPage() {
           )}
         </div>
       </section>
+      </MotionReveal>
     </div>
   );
 }

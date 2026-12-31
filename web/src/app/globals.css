@@ -107,9 +107,22 @@
 
   html {
     @apply font-sans;
+    min-width: 320px;
+    overflow-x: hidden;
   }
 
   body {
     @apply bg-background text-foreground;
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  table {
+    max-width: 100%;
   }
 }
