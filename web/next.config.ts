@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const webRoot = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -17,6 +21,7 @@ const nextConfig: NextConfig = {
     ],
   },
   turbopack: {
+    root: webRoot,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
