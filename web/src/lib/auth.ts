@@ -20,7 +20,7 @@ if (!globalForMongo.__dawatMongoClient) {
   globalForMongo.__dawatMongoClient = client;
 }
 
-const db = client.db("dawatDB");
+const db = (await client.connect()).db("dawatDB");
 
 const baseURL = (
   process.env.BETTER_AUTH_URL ||
